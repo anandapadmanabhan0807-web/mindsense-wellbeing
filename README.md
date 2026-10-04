@@ -13,14 +13,14 @@ An open, privacy-first web application designed for mindful self-reflection, aff
 [![Express](https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Code Style: oxlint](https://img.shields.io/badge/Linter-oxlint-F97316?style=for-the-badge)](https://oxc.rs/)
 
-[Key Features](#-key-features) • [Architecture](#-architecture) • [NLP Pipeline](#-transparent-nlp-pipeline) • [Quick Start](#-quick-start) • [API Reference](#-api-reference) • [Privacy & Safety](#-privacy--safety)
+[Key Features](#key-features) • [Tech Stack](#tech-stack) • [NLP Pipeline](#nlp-pipeline) • [Quick Start](#quick-start) • [API Reference](#api-reference) • [Privacy & Safety](#privacy-safety)
 
 </div>
 
 ---
 
 > [!IMPORTANT]
-> **Safety & Medical Disclaimer:** MindSense is created exclusively for personal reflection, emotional self-awareness, and relaxation practice. It is **not** medical software, a crisis hotline, psychological counseling, or a diagnostic tool for psychiatric conditions. If you or someone you know is experiencing acute distress, please refer to the [Crisis Resources](#-crisis-support--helplines) section below.
+> **Safety & Medical Disclaimer:** MindSense is created exclusively for personal reflection, emotional self-awareness, and relaxation practice. It is **not** medical software, a crisis hotline, psychological counseling, or a diagnostic tool for psychiatric conditions. If you or someone you know is experiencing acute distress, please refer to the [Crisis Resources](#crisis-support) section below.
 
 ---
 
@@ -36,6 +36,7 @@ Modern wellness applications frequently suffer from aggressive monetization, pub
 
 ---
 
+<a id="key-features"></a>
 ## 🚀 Key Features
 
 ```
@@ -74,6 +75,7 @@ Modern wellness applications frequently suffer from aggressive monetization, pub
 
 ---
 
+<a id="nlp-pipeline"></a>
 ## 🔬 Transparent NLP Pipeline
 
 Unlike closed commercial APIs, MindSense’s affective engine is completely inspectable:
@@ -99,6 +101,7 @@ Unlike closed commercial APIs, MindSense’s affective engine is completely insp
 
 ---
 
+<a id="tech-stack"></a>
 ## 🛠 Tech Stack
 
 | Layer | Technologies |
@@ -110,6 +113,7 @@ Unlike closed commercial APIs, MindSense’s affective engine is completely insp
 
 ---
 
+<a id="quick-start"></a>
 ## ⚡ Quick Start
 
 ### Prerequisites
@@ -118,9 +122,10 @@ Unlike closed commercial APIs, MindSense’s affective engine is completely insp
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/<your-username>/mindsense-wellbeing.git
+git clone https://github.com/anandapadmanabhan0807-web/mindsense-wellbeing.git
 cd mindsense-wellbeing
 ```
+*(If you forked the repository, replace `anandapadmanabhan0807-web` with your GitHub username)*
 
 ### 2. Install Dependencies
 ```bash
@@ -154,6 +159,7 @@ You can test the application without registration using either of the following:
 
 ---
 
+<a id="api-reference"></a>
 ## 📚 API Reference
 
 The backend provides a RESTful interface consumed by the frontend client:
@@ -213,6 +219,7 @@ The backend provides a RESTful interface consumed by the frontend client:
 
 ---
 
+<a id="privacy-safety"></a>
 ## 🔒 Privacy & Safety
 
 - **Zero Cloud Tracking:** MindSense does not load Google Analytics, Meta Pixels, or telemetry SDKs.
@@ -221,6 +228,7 @@ The backend provides a RESTful interface consumed by the frontend client:
 
 ---
 
+<a id="crisis-support"></a>
 ## 🆘 Crisis Support & Helplines
 
 If you are experiencing overwhelming distress, thoughts of self-harm, or severe anxiety, please connect with a trained professional:
