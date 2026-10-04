@@ -1,246 +1,149 @@
-<div align="center">
-
 # MindSense
 
-### Intelligent Emotional Self-Awareness & Mental Well-Being Platform
+A lightweight, privacy-first mental well-being and daily reflection web app built with React and Node.js.
 
-An open, privacy-first web application designed for mindful self-reflection, affective emotional analysis, somatic regulation, and consistent wellness habits. Built with zero tracking, zero ads, and local data isolation.
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![Code Style: oxlint](https://img.shields.io/badge/Linter-oxlint-F97316?style=for-the-badge)](https://oxc.rs/)
-
-[Key Features](#key-features) • [Tech Stack](#tech-stack) • [NLP Pipeline](#nlp-pipeline) • [Quick Start](#quick-start) • [API Reference](#api-reference) • [Privacy & Safety](#privacy-safety)
-
-</div>
+Most wellness apps today push paid subscriptions, ads, or send your personal thoughts to third-party cloud servers. MindSense is designed to run locally on your own machine — your check-ins, journal notes, and habit logs stay isolated and stored on your local disk.
 
 ---
 
-> [!IMPORTANT]
-> **Safety & Medical Disclaimer:** MindSense is created exclusively for personal reflection, emotional self-awareness, and relaxation practice. It is **not** medical software, a crisis hotline, psychological counseling, or a diagnostic tool for psychiatric conditions. If you or someone you know is experiencing acute distress, please refer to the [Crisis Resources](#crisis-support) section below.
+## Features
+
+- **Daily Mood Check-Ins**: Log how you're feeling using text or voice recording. The built-in sentiment engine analyzes your tone across 7 emotional states (`happy`, `calm`, `neutral`, `sad`, `stressed`, `angry`, `anxious`) and gives gentle, context-aware suggestions.
+- **Local & Private NLP**: The emotion analyzer runs directly within the project using an open lexicon and token-matching engine. No text is ever sent to OpenAI, Google, or any external analytics API.
+- **Somatic & Breathing Tools**: Interactive visual breathing widget supporting both **Box Breathing (4-4-4-4)** and **4-7-8 Deep Relaxation**, alongside a 5-minute screen-break timer and sleep wind-down checklist.
+- **My Day Routine Planner**: Set up customizable daily intentions, habit reminders, and mindful tasks with one-tap completion.
+- **Progressive Bodyweight Training**: Set your baseline capacity (push-ups, squats, plank, walking) and track gradual, adaptive progression that adjusts based on your actual workout feedback.
+- **Private Journal**: Write reflections with customizable tags, mood associations, and quick thought prompts. Filter entries by keyword, tag, or date.
+- **Mood History & Insights**: View your emotional trajectory over 7 and 30 days with interactive SVG charts. Shows behavioral patterns once you log at least 3 check-ins.
+- **Self-Reflection Quiz & Mental Breaks**: A 5-question daily pulse check and casual mini-games (Mindful Memory Match & Serenity Tap) to give your mind a quiet 2-minute reset.
+- **Dark & Light Modes**: Clean dark-navy theme by default, with an optional crisp light mode, sound cues, and a reduced-motion toggle.
 
 ---
 
-## 🌟 Overview
+## Tech Stack
 
-Modern wellness applications frequently suffer from aggressive monetization, public feeds, intrusive tracking, and opaque black-box AI algorithms.
-
-**MindSense** approaches mental well-being from a different angle:
-- **Low Cognitive Overhead:** Curated dark-navy design system engineered to soothe tired eyes, reduce sensory stimulation, and provide an instant sense of calm.
-- **Explainable Emotion NLP:** Transparent linguistic sentiment engine that shows the tokens, negations, and normalized probability distributions behind each assessment.
-- **Local Data Autonomy:** All records remain securely stored on your local machine using an isolated JSON database with atomic file writes. Your thoughts are never sold, processed for ads, or used to train third-party AI models.
-- **Offline Resilience:** The client application includes an embedded browser NLP fallback engine that continues to provide real-time analysis even if your network or server drops.
+- **Frontend**: React 19, Vite 8, Vanilla CSS, Lucide React icons
+- **Backend**: Node.js (>=20), Express 5, CORS
+- **Storage**: Local file-backed JSON store (`server/data/mindsense.json`)
+- **Sound**: Synthesized on-the-fly via Web Audio API (no external audio files or autoplay)
 
 ---
 
-<a id="key-features"></a>
-## 🚀 Key Features
-
-```
-                                      ┌───────────────────────────────┐
-                                      │       MindSense Platform      │
-                                      └──────────────┬────────────────┘
-             ┌─────────────────────────┬─────────────┴─────────────┬─────────────────────────┐
-             ▼                         ▼                           ▼                         ▼
-   ┌───────────────────┐     ┌───────────────────┐       ┌───────────────────┐     ┌───────────────────┐
-   │ Daily Check-Ins   │     │  Somatic Calming  │       │ Behavioral Habit  │     │ Games & Quizzes   │
-   │ • Voice & Text    │     │ • Box Breathing   │       │ • My Day Planner  │     │ • Focus Reaction  │
-   │ • Explainable NLP │     │ • 5-4-3-2-1 Sense │       │ • Active Training │     │ • Memory Recall   │
-   │ • Confidence Dist │     │ • Sleep Hygiene   │       │ • XP & Milestones │     │ • Self-Compassion │
-   └───────────────────┘     └───────────────────┘       └───────────────────┘     └───────────────────┘
-```
-
-### 1. Dual-Modal Check-Ins (Text & Voice)
-- **Natural Voice Recording:** Capture your thoughts through voice notes with instantaneous live playback and client-side transcription.
-- **7 Affective Emotion States:** Quantifies valence across `happy`, `calm`, `neutral`, `sad`, `stressed`, `angry`, and `anxious`.
-- **Explainable Sentiment Cards:** Highlights positive/negative keyword anchors, contextual intensifiers, and soft-max confidence percentages.
-
-### 2. Nervous System & Somatic Regulation
-- **Interactive Breathing Visualizer:** Fluid pacing widget supporting both **4-7-8 Deep Relaxation** and **4-4-4-4 Box Breathing** rhythms.
-- **5-4-3-2-1 Sensory Grounding Guide:** Step-by-step walkthrough for de-escalating anxiety spikes by re-orienting to physical senses.
-- **Evening Wind-Down Checklist:** Frictionless, low-effort checklist to disconnect from blue light and prepare the nervous system for sleep.
-
-### 3. Habit Formation & Physical Training
-- **My Day Daily Routine:** Track customizable wellness habits, hydrate reminders, and evening wind-downs with one-tap completion.
-- **Progressive Bodyweight Training:** Built-in workout planner customized to your current capacity (push-ups, bodyweight squats, forearm planks, mobility sessions) with adaptive fatigue feedback.
-- **Gamification & Level Progression:** Earn experience points (XP), build healthy streaks, and unlock achievements for consistent mindful habits.
-
-### 4. Private Journal & Behavioral Insights
-- **Distraction-Free Journal:** Filter reflections by tags, dates, and mood indicators.
-- **Dynamic Trend Visualization:** Interactive mood trajectory charts spanning 7, 14, and 30-day horizons.
-- **Emotion Distribution:** Pinpoint recurring emotional triggers and identify stability patterns over time.
-
----
-
-<a id="nlp-pipeline"></a>
-## 🔬 Transparent NLP Pipeline
-
-Unlike closed commercial APIs, MindSense’s affective engine is completely inspectable:
-
-```
-[Raw User Input]
-       │
-       ▼
- [Tokenization & Cleaning] ──> Preserves negation phrases ("not happy", "never felt worse")
-       │
-       ▼
- [Lexicon Matching]       ──> Cross-references an affective dictionary across 7 emotional vectors
-       │
-       ▼
- [Contextual Modifiers]   ──> Applies intensity multipliers ("deeply", "extremely") & inversion flips
-       │
-       ▼
- [Softmax Normalization]  ──> Converts raw scores into calibrated probabilities summing to 100%
-       │
-       ▼
- [Plain-English Output]   ──> Generates readable justification explaining detected sentiment
-```
-
----
-
-<a id="tech-stack"></a>
-## 🛠 Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 19, Vite 8, Vanilla CSS Design System, Lucide Icons |
-| **Backend** | Node.js (>=20), Express 5, CORS |
-| **Data Storage** | Atomic file-backed JSON engine (`server/data/mindsense.json`) |
-| **Tooling & Quality** | oxlint, concurrently |
-
----
-
-<a id="quick-start"></a>
-## ⚡ Quick Start
+## Getting Started
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (Version **20.x** or higher recommended)
-- `npm` (Version **9.x** or higher)
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/anandapadmanabhan0807-web/mindsense-wellbeing.git
-cd mindsense-wellbeing
-```
-*(If you forked the repository, replace `anandapadmanabhan0807-web` with your GitHub username)*
+- [Node.js](https://nodejs.org/) v20 or higher
+- `npm` v9 or higher
 
-### 2. Install Dependencies
-```bash
-npm install
-```
+### Installation
 
-### 3. Run the Development Server
-```bash
-npm run dev
-```
-This concurrently boots:
-- The **Express REST API** on [http://localhost:5001](http://localhost:5001)
-- The **Vite React Client** on [http://localhost:3000](http://localhost:3000)
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/anandapadmanabhan0807-web/mindsense-wellbeing.git
+   cd mindsense-wellbeing
+   ```
 
-### 4. Build for Production
-To generate a production-ready, minified bundle with optimized chunking:
-```bash
-npm run build
-```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Start both the backend and frontend:
+   ```bash
+   npm run dev
+   ```
+
+Once running, open your browser to:
+- **Frontend**: [http://localhost:3000](http://localhost:3000)
+- **Backend API**: [http://localhost:5001/api/health](http://localhost:5001/api/health)
 
 ---
 
-## 🔑 Demo & Test Credentials
+## Available Scripts
 
-You can test the application without registration using either of the following:
-
-- **Instant Guest:** Click **Continue as Guest** on the authentication dialog.
-- **Preloaded Demo Account:** Click **Fill Demo Account** or input:
-  - **Email:** `alex@example.com`
-  - **Password:** `password123`
-
----
-
-<a id="api-reference"></a>
-## 📚 API Reference
-
-The backend provides a RESTful interface consumed by the frontend client:
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/auth/register` | Register new account |
-| `POST` | `/api/auth/login` | Login with email and password |
-| `GET` | `/api/auth/me` | Fetch active authenticated session |
-| `POST` | `/api/auth/guest` | Generate temporary guest session |
-| `POST` | `/api/analyze` | Run NLP affective emotion classifier |
-| `GET` | `/api/checkins` | Retrieve historical check-ins |
-| `POST` | `/api/checkins` | Save daily check-in with emotion scores |
-| `DELETE`| `/api/checkins/:id` | Delete specific check-in record |
-| `GET` | `/api/journals` | Fetch private journal entries |
-| `POST` | `/api/journals` | Create a new journal entry |
-| `DELETE`| `/api/journals/:id` | Erase journal entry |
-| `GET` | `/api/activities` | Get daily checklist items |
-| `PATCH`| `/api/activities/:id`| Toggle activity completion |
-| `GET` | `/api/gamification` | Get XP level, streak, and unlocked badges |
-| `GET` | `/api/insights` | Retrieve aggregate behavioral patterns |
-| `DELETE`| `/api/user/data` | Permanent one-click erasure of all user records |
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts both the Express backend (`:5001`) and Vite dev server (`:3000`) concurrently |
+| `npm run client` | Starts only the Vite frontend dev server |
+| `npm run server` | Starts only the Express API backend server |
+| `npm run build` | Builds the production bundle in `dist/` |
+| `npm run lint` | Runs `oxlint` across all project files |
+| `npm run preview`| Locally previews the production build |
 
 ---
 
-## 📂 Project Structure
+## How the Emotion Analyzer Works
 
-```
-├── .github/
-│   ├── workflows/ci.yml         # GitHub Actions automated lint & build
-│   ├── ISSUE_TEMPLATE/          # Bug report & feature templates
-│   └── pull_request_template.md # Standard PR checklist
-├── public/                      # Static assets & web manifest icons
+Rather than relying on opaque third-party AI APIs that could expose private journal text, MindSense uses an inspectable, rule-based affective NLP engine:
+
+1. **Tokenization & Negation**: Splits user text into word stems while capturing negation pairs (e.g. `"not happy"`, `"never felt better"`).
+2. **Lexicon Matching**: Evaluates word tokens against curated emotional valence dictionaries.
+3. **Contextual Modifiers**: Applies intensity multipliers (e.g. `"extremely"`, `"somewhat"`) and inverts sentiment when negations are detected.
+4. **Softmax Scoring**: Normalizes raw emotional scores into calibrated percentages summing to 100%.
+5. **Client-Side Fallback**: If the Express backend is ever unreachable, the frontend automatically falls back to an embedded browser-based analyzer so you never lose the ability to reflect.
+
+---
+
+## Demo Accounts
+
+You can test the application without creating a new account:
+
+- **Guest Mode**: Click **"Continue as Guest"** on the login screen for instant access.
+- **Preloaded Demo Account**:
+  - **Email**: `alex@example.com`
+  - **Password**: `password123`
+
+---
+
+## Project Structure
+
+```text
 ├── server/
-│   ├── data/                    # Local persistent store (mindsense.json)
+│   ├── data/
+│   │   └── mindsense.json         # Local JSON database
 │   ├── services/
-│   │   ├── emotionAnalyzer.js   # NLP affective classifier & softmax math
-│   │   └── suggestionsEngine.js # Contextual recommendations mapper
-│   ├── db.js                    # Database interface & atomic write engine
-│   └── index.js                 # Express server & API routes
+│   │   ├── emotionAnalyzer.js     # Rule-based NLP classifier & softmax math
+│   │   └── suggestionsEngine.js   # Contextual self-care recommendations
+│   ├── db.js                      # Atomic file write wrapper & query methods
+│   └── index.js                   # Express REST server & route definitions
 ├── src/
 │   ├── api/
-│   │   └── client.js            # HTTP client with offline fallback support
-│   ├── components/              # Modular UI components (charts, modals, widgets)
-│   ├── pages/                   # Application views (Dashboard, CheckIn, Journal, etc.)
-│   ├── services/                # Sound effects engine & client-side NLP
-│   ├── App.jsx                  # Main router and user state management
-│   ├── index.css                # CSS variables, dark theme tokens & keyframes
-│   └── main.jsx                 # Application entry point
-├── CONTRIBUTING.md              # Contributor guidelines
-├── LICENSE                      # MIT Open-Source License
-├── package.json                 # Project scripts & dependencies
-├── README.md                    # Project documentation
-├── SECURITY.md                  # Security & vulnerability reporting policy
-└── vite.config.js               # Vite bundler & vendor chunking configuration
+│   │   └── client.js              # Fetch client with offline fallback handling
+│   ├── components/                # Reusable UI widgets, charts, and modals
+│   ├── pages/                     # Main views (Dashboard, CheckIn, Journal, etc.)
+│   ├── services/                  # Sound synthesizer & browser-side NLP fallback
+│   ├── App.jsx                    # Root view switcher & authentication state
+│   ├── index.css                  # CSS custom properties, themes, and layouts
+│   └── main.jsx                   # React DOM entry point
+├── package.json
+├── vite.config.js
+└── README.md
 ```
 
 ---
 
-<a id="privacy-safety"></a>
-## 🔒 Privacy & Safety
+## Privacy & Data Ownership
 
-- **Zero Cloud Tracking:** MindSense does not load Google Analytics, Meta Pixels, or telemetry SDKs.
-- **One-Click Data Purge:** Under **Settings** → **Data Management**, you can export all your data in JSON format or trigger a permanent purge from the database.
-- **Encrypted Local Storage:** User sessions are maintained locally without transmitting unauthorized cookies to external domains.
-
----
-
-<a id="crisis-support"></a>
-## 🆘 Crisis Support & Helplines
-
-If you are experiencing overwhelming distress, thoughts of self-harm, or severe anxiety, please connect with a trained professional:
-
-- **India:** Tele-MANAS — `14416` (Toll-Free, 24/7)
-- **United States & Canada:** Call or Text `988` (Suicide & Crisis Lifeline)
-- **United Kingdom:** Call `111` or text `SHOUT` to `85258`
-- **Australia:** Call `13 11 14` (Lifeline)
-- **International:** Find local resources via [Befrienders Worldwide](https://www.befrienders.org/) or [findahelpline.com](https://findahelpline.com/)
+- **Zero Tracking**: No Google Analytics, no telemetry cookies, no tracking pixels, and no third-party scripts.
+- **Local Storage**: All your reflections and habit data stay on your machine in `server/data/mindsense.json`.
+- **Export & Purge**: You can download all your data as a JSON file anytime under **Settings** → **Data Management**, or permanently wipe all personal records with one click.
 
 ---
 
-## 📄 License
+## Important Notice
 
-This repository is licensed under the [MIT License](LICENSE).
+MindSense is an independent, open-source tool created strictly for personal reflection, daily habit tracking, and relaxation. It is **not** medical software, a crisis intervention service, or a replacement for professional therapy or psychiatric diagnosis.
+
+If you or someone you know is in acute distress, please reach out to professional support:
+
+- **India**: Tele-MANAS — `14416` (24/7 toll-free)
+- **US & Canada**: Call or text `988` (Suicide & Crisis Lifeline)
+- **UK**: Call `111` or text `SHOUT` to `85258`
+- **International**: [findahelpline.com](https://findahelpline.com/) or [Befrienders Worldwide](https://www.befrienders.org/)
+
+---
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
