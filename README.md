@@ -1,44 +1,50 @@
 # MindSense
 
-A lightweight, privacy-first mental well-being and daily reflection web app built with React and Node.js.
+A simple, private mental well-being and daily reflection app built with React, Vite, and Express.
 
-Most wellness apps today push paid subscriptions, ads, or send your personal thoughts to third-party cloud servers. MindSense is designed to run locally on your own machine — your check-ins, journal notes, and habit logs stay isolated and stored on your local disk.
+I built this project because most wellness and mood-tracking apps nowadays require paid subscriptions, bombard you with notifications, or send your personal thoughts to remote cloud servers. MindSense runs completely on your own machine — your check-ins, journal reflections, and daily habits stay stored on your local disk.
 
 ---
 
-## Features
+## Why I Built This
 
-- **Daily Mood Check-Ins**: Log how you're feeling using text or voice recording. The built-in sentiment engine analyzes your tone across 7 emotional states (`happy`, `calm`, `neutral`, `sad`, `stressed`, `angry`, `anxious`) and gives gentle, context-aware suggestions.
-- **Local & Private NLP**: The emotion analyzer runs directly within the project using an open lexicon and token-matching engine. No text is ever sent to OpenAI, Google, or any external analytics API.
-- **Somatic & Breathing Tools**: Interactive visual breathing widget supporting both **Box Breathing (4-4-4-4)** and **4-7-8 Deep Relaxation**, alongside a 5-minute screen-break timer and sleep wind-down checklist.
-- **My Day Routine Planner**: Set up customizable daily intentions, habit reminders, and mindful tasks with one-tap completion.
-- **Progressive Bodyweight Training**: Set your baseline capacity (push-ups, squats, plank, walking) and track gradual, adaptive progression that adjusts based on your actual workout feedback.
-- **Private Journal**: Write reflections with customizable tags, mood associations, and quick thought prompts. Filter entries by keyword, tag, or date.
-- **Mood History & Insights**: View your emotional trajectory over 7 and 30 days with interactive SVG charts. Shows behavioral patterns once you log at least 3 check-ins.
-- **Self-Reflection Quiz & Mental Breaks**: A 5-question daily pulse check and casual mini-games (Mindful Memory Match & Serenity Tap) to give your mind a quiet 2-minute reset.
-- **Dark & Light Modes**: Clean dark-navy theme by default, with an optional crisp light mode, sound cues, and a reduced-motion toggle.
+- **Privacy first**: No accounts required (there's a 1-click guest mode), no Google Analytics, no tracking cookies, and no telemetry.
+- **Local emotion analysis**: The text sentiment engine runs directly in the repo using rule-based word matching. Your reflections never get sent to third-party AI APIs like OpenAI or Google.
+- **Low-friction**: A calm, distraction-free dark interface designed to help you decompress after long screen hours.
+
+---
+
+## What's Inside
+
+- **Daily Check-Ins**: Log how your day went via text or voice note. The analyzer estimates emotional tone (`happy`, `calm`, `neutral`, `sad`, `stressed`, `angry`, `anxious`) and gives gentle, context-aware suggestions.
+- **Breathing & Wind-Down**: Interactive breathing circle supporting **4-7-8 Relaxation** and **Box Breathing (4-4-4-4)**, plus an evening screen wind-down checklist.
+- **My Day Planner**: Add and tick off daily mindful intentions, water reminders, or walks without annoying streak pressure.
+- **Adaptive Training**: A lightweight bodyweight exercise planner (push-ups, squats, plank, walking) that adjusts targets based on whether your last session felt easy, comfortable, or tough.
+- **Private Journal**: Write freeform thoughts with tags and mood tags. Filter entries by keyword, tag, or date whenever you want to look back.
+- **Trends & Insights**: Visual mood charts over 7 and 30 days to help you spot patterns across your week.
+- **Mental Break Mini-Games**: Casual 2-minute reset games (a memory tile match and a gentle reaction tap game) to clear your head during work breaks.
+- **Customizable**: Dark and light modes, subtle sound effects (synthesized with the Web Audio API so there are no sound files to load), and a toggle to turn off all motion effects.
 
 ---
 
 ## Tech Stack
 
-- **Frontend**: React 19, Vite 8, Vanilla CSS, Lucide React icons
-- **Backend**: Node.js (>=20), Express 5, CORS
-- **Storage**: Local file-backed JSON store (`server/data/mindsense.json`)
-- **Sound**: Synthesized on-the-fly via Web Audio API (no external audio files or autoplay)
+- **Frontend**: React 19, Vite, Vanilla CSS, Lucide React icons
+- **Backend**: Node.js, Express, CORS
+- **Database**: Local JSON file (`server/data/mindsense.json`) with atomic file writes
+- **Linter**: oxlint
 
 ---
 
-## Getting Started
+## Running It Locally
 
-### Prerequisites
+### What you need:
+- Node.js (version 20 or newer recommended)
+- npm
 
-- [Node.js](https://nodejs.org/) v20 or higher
-- `npm` v9 or higher
+### Steps:
 
-### Installation
-
-1. Clone the repository:
+1. Clone the repo:
    ```bash
    git clone https://github.com/anandapadmanabhan0807-web/mindsense-wellbeing.git
    cd mindsense-wellbeing
@@ -49,101 +55,82 @@ Most wellness apps today push paid subscriptions, ads, or send your personal tho
    npm install
    ```
 
-3. Start both the backend and frontend:
+3. Run the development server:
    ```bash
    npm run dev
    ```
 
-Once running, open your browser to:
-- **Frontend**: [http://localhost:3000](http://localhost:3000)
-- **Backend API**: [http://localhost:5001/api/health](http://localhost:5001/api/health)
+This starts both servers together:
+- Frontend: [http://localhost:3000](http://localhost:3000)
+- Backend API: [http://localhost:5001/api/health](http://localhost:5001/api/health)
 
----
-
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Starts both the Express backend (`:5001`) and Vite dev server (`:3000`) concurrently |
-| `npm run client` | Starts only the Vite frontend dev server |
-| `npm run server` | Starts only the Express API backend server |
-| `npm run build` | Builds the production bundle in `dist/` |
-| `npm run lint` | Runs `oxlint` across all project files |
-| `npm run preview`| Locally previews the production build |
-
----
-
-## How the Emotion Analyzer Works
-
-Rather than relying on opaque third-party AI APIs that could expose private journal text, MindSense uses an inspectable, rule-based affective NLP engine:
-
-1. **Tokenization & Negation**: Splits user text into word stems while capturing negation pairs (e.g. `"not happy"`, `"never felt better"`).
-2. **Lexicon Matching**: Evaluates word tokens against curated emotional valence dictionaries.
-3. **Contextual Modifiers**: Applies intensity multipliers (e.g. `"extremely"`, `"somewhat"`) and inverts sentiment when negations are detected.
-4. **Softmax Scoring**: Normalizes raw emotional scores into calibrated percentages summing to 100%.
-5. **Client-Side Fallback**: If the Express backend is ever unreachable, the frontend automatically falls back to an embedded browser-based analyzer so you never lose the ability to reflect.
-
----
-
-## Demo Accounts
-
-You can test the application without creating a new account:
-
-- **Guest Mode**: Click **"Continue as Guest"** on the login screen for instant access.
-- **Preloaded Demo Account**:
-  - **Email**: `alex@example.com`
-  - **Password**: `password123`
+> **Windows PowerShell note:** If you get an error saying `npm.ps1 cannot be loaded because running scripts is disabled`, run `npm.cmd run dev` or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` in PowerShell once.
 
 ---
 
 ## Project Structure
 
 ```text
+mindsense-wellbeing/
 ├── server/
-│   ├── data/
-│   │   └── mindsense.json         # Local JSON database
+│   ├── data/mindsense.json       # Where your local data lives
 │   ├── services/
-│   │   ├── emotionAnalyzer.js     # Rule-based NLP classifier & softmax math
-│   │   └── suggestionsEngine.js   # Contextual self-care recommendations
-│   ├── db.js                      # Atomic file write wrapper & query methods
-│   └── index.js                   # Express REST server & route definitions
+│   │   ├── emotionAnalyzer.js    # Rule-based sentiment analyzer
+│   │   └── suggestionsEngine.js  # Contextual self-care tips
+│   ├── db.js                     # Local JSON read/write logic
+│   └── index.js                  # Express API routes
 ├── src/
-│   ├── api/
-│   │   └── client.js              # Fetch client with offline fallback handling
-│   ├── components/                # Reusable UI widgets, charts, and modals
-│   ├── pages/                     # Main views (Dashboard, CheckIn, Journal, etc.)
-│   ├── services/                  # Sound synthesizer & browser-side NLP fallback
-│   ├── App.jsx                    # Root view switcher & authentication state
-│   ├── index.css                  # CSS custom properties, themes, and layouts
-│   └── main.jsx                   # React DOM entry point
+│   ├── api/client.js             # Frontend API client with offline fallback
+│   ├── components/               # Charts, breathing widget, modals, navbars
+│   ├── pages/                    # Dashboard, CheckIn, Journal, Training, etc.
+│   ├── services/                 # Sound synthesizer & browser NLP fallback
+│   ├── App.jsx                   # Main layout and routing
+│   └── index.css                 # Colors, dark theme tokens, responsive styles
 ├── package.json
-├── vite.config.js
-└── README.md
+└── vite.config.js
 ```
 
 ---
 
-## Privacy & Data Ownership
+## Useful Commands
 
-- **Zero Tracking**: No Google Analytics, no telemetry cookies, no tracking pixels, and no third-party scripts.
-- **Local Storage**: All your reflections and habit data stay on your machine in `server/data/mindsense.json`.
-- **Export & Purge**: You can download all your data as a JSON file anytime under **Settings** → **Data Management**, or permanently wipe all personal records with one click.
+- `npm run dev` — Starts both backend and frontend concurrently
+- `npm run client` — Starts only the Vite frontend dev server
+- `npm run server` — Starts only the Express API backend
+- `npm run build` — Compiles the production build into `dist/`
+- `npm run lint` — Runs oxlint for code verification
 
 ---
 
-## Important Notice
+## Quick Demo Credentials
 
-MindSense is an independent, open-source tool created strictly for personal reflection, daily habit tracking, and relaxation. It is **not** medical software, a crisis intervention service, or a replacement for professional therapy or psychiatric diagnosis.
+You can test the app without signing up:
+- **Instant Guest**: Click **"Continue as Guest"** on the login screen.
+- **Preloaded Demo Account**:
+  - Email: `alex@example.com`
+  - Password: `password123`
 
-If you or someone you know is in acute distress, please reach out to professional support:
+You can also export all your data as a JSON file or wipe everything with one click under **Settings** → **Data Management**.
+
+---
+
+## A Quick Note on Safety
+
+MindSense is a personal hobby project built for self-reflection and habit tracking. It is **not** medical software, therapy, or a psychiatric diagnostic tool. 
+
+If you or someone you know is having a difficult time or experiencing a crisis, please talk to someone who can help:
 
 - **India**: Tele-MANAS — `14416` (24/7 toll-free)
-- **US & Canada**: Call or text `988` (Suicide & Crisis Lifeline)
-- **UK**: Call `111` or text `SHOUT` to `85258`
-- **International**: [findahelpline.com](https://findahelpline.com/) or [Befrienders Worldwide](https://www.befrienders.org/)
+- **United States & Canada**: Call or text `988`
+- **United Kingdom**: Call `111` or text `SHOUT` to `85258`
+- **International**: [findahelpline.com](https://findahelpline.com/)
 
 ---
+
+## Contributing
+
+Suggestions and pull requests are very welcome! If you find a bug or have an idea, feel free to open an issue.
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+[MIT](LICENSE) — feel free to use, modify, and build on this however you like.
