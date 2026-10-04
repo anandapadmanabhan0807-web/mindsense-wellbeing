@@ -95,7 +95,7 @@ export default function GamesPage({ _user }) {
     if (newFlipped.length === 2) {
       setMoves(m => m + 1);
       const [first, second] = newFlipped;
-      if (cards[first].icon === cards[second].icon) {
+      if (cards[first].emoji === cards[second].emoji) {
         // Matched!
         sounds.playSuccess();
         const updatedMatched = [...matched, first, second];
@@ -119,9 +119,11 @@ export default function GamesPage({ _user }) {
     }
   };
 
-  // --- Reaction Game Logic ---
+  const reactionScoreRef = React.useRef(0);
+
   const startReactionGame = () => {
     sounds.playClick();
+    reactionScoreRef.current = 0;
     setReactionScore(0);
     setReactionSecondsLeft(15);
     setReactionActive(true);
@@ -136,7 +138,8 @@ export default function GamesPage({ _user }) {
 
   const handleTapTarget = () => {
     sounds.playClick();
-    setReactionScore(s => s + 1);
+    reactionScoreRef.current += 1;
+    setReactionScore(reactionScoreRef.current);
     spawnTarget();
   };
 
@@ -149,7 +152,7 @@ export default function GamesPage({ _user }) {
             clearInterval(interval);
             setReactionActive(false);
             sounds.playLevelUp();
-            saveScore('reaction', reactionScore + 1);
+            saveScore('reaction', reactionScoreRef.current);
             return 0;
           }
           return prev - 1;
@@ -157,7 +160,7 @@ export default function GamesPage({ _user }) {
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [reactionActive, reactionScore]);
+  }, [reactionActive]);
 
 
   return (

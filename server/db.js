@@ -962,9 +962,11 @@ class MindSenseDB {
     if (this.data.checkins) this.data.checkins = this.data.checkins.filter(c => c.userId !== userId);
     if (this.data.journals) this.data.journals = this.data.journals.filter(j => j.userId !== userId);
     if (this.data.activities) this.data.activities = this.data.activities.filter(a => a.userId !== userId);
+    if (this.data.exercisePlans) this.data.exercisePlans = this.data.exercisePlans.filter(p => p.userId !== userId);
     if (this.data.workoutSessions) this.data.workoutSessions = this.data.workoutSessions.filter(w => w.userId !== userId);
     if (this.data.quizResults) this.data.quizResults = this.data.quizResults.filter(q => q.userId !== userId);
     if (this.data.gameScores) this.data.gameScores = this.data.gameScores.filter(g => g.userId !== userId);
+    if (this.data.gamification) this.data.gamification = this.data.gamification.filter(g => g.userId !== userId);
     this.save();
     return { success: true, message: 'All personal records deleted successfully.' };
   }

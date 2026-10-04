@@ -433,7 +433,8 @@ app.get('/api/gamification', authenticate, (req, res) => {
 app.post('/api/gamification/add-xp', authenticate, (req, res) => {
   const { amount, reason } = req.body;
   const result = db.addXP(req.user.id, Number(amount) || 5, reason);
-  res.json(result);
+  const gamification = db.getUserGamification(req.user.id);
+  res.json({ ...result, gamification });
 });
 
 // ----------------------------------------------------
@@ -462,6 +463,15 @@ app.post('/api/games', authenticate, (req, res) => {
   if (!game) return res.status(400).json({ error: 'Game identifier required' });
   const result = db.saveGameScore(req.user.id, { game, score: Number(score) || 0, time });
   res.status(201).json({ score: result });
+});
+
+// Global Error Handler (Graceful JSON response for malformed bodies and server errors)
+app.use((err, req, res, _next) => {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ error: 'Malformed JSON payload provided' });
+  }
+  console.error('[MindSense Server Error]', err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
 // Start Express server
