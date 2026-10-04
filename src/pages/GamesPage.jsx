@@ -58,7 +58,7 @@ export default function GamesPage({ _user }) {
   const initMemoryGame = () => {
     const paired = [...MEMORY_ICONS, ...MEMORY_ICONS]
       .sort(() => Math.random() - 0.5)
-      .map((emoji, idx) => ({ id: idx, emoji, key: `${emoji}_${idx}` }));
+      .map((emoji, idx) => ({ id: idx, emoji, icon: emoji, key: `${emoji}_${idx}` }));
     setCards(paired);
     setFlipped([]);
     setMatched([]);
@@ -285,7 +285,7 @@ export default function GamesPage({ _user }) {
                     transform: isFlipped ? 'scale(1.02)' : 'scale(1)'
                   }}
                 >
-                  {isFlipped ? card.icon : '✨'}
+                  {isFlipped ? (card.emoji || card.icon) : '✨'}
                 </div>
               );
             })}
