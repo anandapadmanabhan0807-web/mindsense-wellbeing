@@ -9,7 +9,7 @@ An open, privacy-first web application designed for mindful self-reflection, aff
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
 [![Code Style: oxlint](https://img.shields.io/badge/Linter-oxlint-F97316?style=for-the-badge)](https://oxc.rs/)
 
@@ -107,7 +107,7 @@ Unlike closed commercial APIs, MindSense’s affective engine is completely insp
 | Layer | Technologies |
 |---|---|
 | **Frontend** | React 19, Vite 8, Vanilla CSS Design System, Lucide Icons |
-| **Backend** | Node.js (>=18), Express 5, CORS |
+| **Backend** | Node.js (>=20), Express 5, CORS |
 | **Data Storage** | Atomic file-backed JSON engine (`server/data/mindsense.json`) |
 | **Tooling & Quality** | oxlint, concurrently |
 
@@ -117,7 +117,7 @@ Unlike closed commercial APIs, MindSense’s affective engine is completely insp
 ## ⚡ Quick Start
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (Version **18.x** or higher recommended)
+- [Node.js](https://nodejs.org/) (Version **20.x** or higher recommended)
 - `npm` (Version **9.x** or higher)
 
 ### 1. Clone the Repository
