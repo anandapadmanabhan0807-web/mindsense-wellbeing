@@ -2,141 +2,135 @@ import React, { useState } from 'react';
 import {
   ShieldCheck,
   Trash2,
-  CheckCircle
+  CheckCircle,
+  AlertTriangle
 } from 'lucide-react';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { api } from '../api/client.js';
 
-export default function PrivacyPage({ onDataDeleted }) {
+export default function PrivacyPage({ onDataDeleted, isPublic = false }) {
   const [statusMessage, setStatusMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleDeleteAll = async () => {
-    if (window.confirm('Confirm deletion: This will permanently remove all your mood records and journal entries.')) {
-      setLoading(true);
-      try {
-        await api.deleteUserData();
-        setStatusMessage('Your check-in records and private journals have been completely erased.');
-        if (onDataDeleted) onDataDeleted();
-      } catch {
-        alert('Failed to erase data.');
-      } finally {
-        setLoading(false);
-      }
+  const handleConfirmDeleteAll = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      await api.deleteUserData();
+      setStatusMessage('All check-in records and private journals have been erased.');
+      if (onDataDeleted) onDataDeleted();
+    } catch {
+      setErrorMessage('Unable to erase data right now. Ensure the local server is running.');
+    } finally {
+      setLoading(false);
+      setIsConfirmOpen(false);
     }
   };
 
   return (
-    <div className="content-wrapper" style={{ maxWidth: '820px' }}>
+    <div className="content-wrapper" style={{ maxWidth: '860px' }}>
       <div className="page-header">
-        <h1 className="page-title">Privacy & Data Transparency</h1>
+        <span className="section-eyebrow">Governance</span>
+        <h1 className="page-title">Privacy &amp; Data Transparency</h1>
         <p className="page-subtitle">
-          "Your thoughts are personal." Here is exactly how your data is handled.
+          How MindSense handles your check-in logs, journal reflections, and account records.
         </p>
       </div>
 
       {statusMessage && (
-        <div style={{
-          background: 'rgba(16, 185, 129, 0.15)',
-          border: '1px solid rgba(16, 185, 129, 0.3)',
-          borderRadius: '10px',
-          padding: '12px 16px',
-          color: 'var(--emo-happy)',
-          fontSize: '0.875rem',
-          marginBottom: '24px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
+        <div className="alert alert-success">
           <CheckCircle size={16} />
           <span>{statusMessage}</span>
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {/* Core Principles */}
+      {errorMessage && (
+        <div className="alert alert-danger">
+          <AlertTriangle size={16} />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
         <div className="glass-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-            <ShieldCheck size={22} style={{ color: 'var(--cyan-accent)' }} />
-            <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Our Privacy Principles</h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+            <ShieldCheck size={20} style={{ color: 'var(--cyan-accent)' }} />
+            <h3 style={{ fontSize: '1.08rem', fontWeight: 700 }}>Local-First Architecture</h3>
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6 }}>
-            MindSense is an emotional well-being and self-awareness application built with a privacy-first foundation. It is architected with a minimal data footprint, complete user-controlled records, and zero commercial tracking.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.6 }}>
+            MindSense runs directly on your local environment. Emotion evaluation executes via local lexical rules rather than external third-party AI APIs, and there is zero commercial telemetry or advertising tracking.
           </p>
         </div>
 
-        {/* What Information Is Collected & Why */}
         <div className="glass-card">
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '16px' }}>
-            What We Store and Why
+          <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: '14px' }}>
+            Data Categories Stored
           </h3>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-              <h4 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                1. Mood Check-In Text & Scores
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ background: 'var(--bg-input)', padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
+              <h4 style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                Mood Check-In Logs
               </h4>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                <strong>Collected:</strong> The text or speech transcript you submit during a check-in, along with the computed emotion category and confidence level.<br />
-                <strong>Purpose:</strong> To render your personal 7-day and 30-day progression charts.
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                Stores the reflection text or transcript you submit along with computed emotion probabilities to power your 7-day and 30-day trend history.
               </p>
             </div>
 
-            <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-              <h4 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                2. Private Mood Journals
+            <div style={{ background: 'var(--bg-input)', padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
+              <h4 style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                Private Journal Entries
               </h4>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                <strong>Collected:</strong> Your written journal reflections, selected mood tags, and entry timestamps.<br />
-                <strong>Purpose:</strong> Encapsulated purely for your private reference. Entries are never shared or used to train third-party machine learning models.
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                Stores your written entries, mood tags, and timestamps strictly for personal review and filtering inside your account.
               </p>
             </div>
 
-            <div style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-              <h4 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                3. Basic Account Profile
+            <div style={{ background: 'var(--bg-input)', padding: '14px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
+              <h4 style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                Account Profile
               </h4>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                <strong>Collected:</strong> Your chosen display name and email address.<br />
-                <strong>Purpose:</strong> To isolate your data from other users on the system. Guest users do not require personal email verification.
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                Stores your display name and email address to isolate workspace data between accounts. Guest mode requires no credentials.
               </p>
             </div>
           </div>
         </div>
 
-        {/* User Control & Delete My Data Button */}
-        <div className="glass-card" style={{ border: '1px solid rgba(239, 68, 68, 0.3)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-            <Trash2 size={20} style={{ color: '#EF4444' }} />
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#EF4444' }}>
-              User Control: Right to Be Forgotten
-            </h3>
+        {!isPublic && (
+          <div className="glass-card" style={{ borderColor: 'rgba(239, 68, 68, 0.28)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+              <Trash2 size={18} style={{ color: '#EF4444' }} />
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#EF4444' }}>
+                Erase Workspace Data
+              </h3>
+            </div>
+            <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '16px' }}>
+              You retain full control over your local records and can permanently remove all saved check-ins and journal entries at any time.
+            </p>
+
+            <button
+              className="btn btn-danger btn-sm"
+              onClick={() => setIsConfirmOpen(true)}
+              disabled={loading}
+            >
+              {loading ? 'Erasing...' : 'Delete My Data'}
+            </button>
           </div>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '20px' }}>
-            You maintain full autonomy over your records. Clicking the button below will immediately wipe all your saved check-ins and journal entries from our database.
-          </p>
-
-          <button
-            className="btn btn-danger"
-            onClick={handleDeleteAll}
-            disabled={loading}
-          >
-            {loading ? 'Erasing records...' : 'Delete My Data'}
-          </button>
-        </div>
-
-        {/* Safety & Data Sovereignty Statement */}
-        <div style={{
-          padding: '16px 20px',
-          background: 'var(--bg-input)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid var(--border-color)',
-          fontSize: '0.825rem',
-          color: 'var(--text-muted)',
-          lineHeight: 1.5
-        }}>
-          <strong>Privacy &amp; Safety Stance:</strong> MindSense is an emotional self-awareness tool designed with privacy-first principles, maintaining transparent data handling, local user data sovereignty, and explicit non-clinical boundaries.
-        </div>
+        )}
       </div>
+
+      <ConfirmDialog
+        isOpen={isConfirmOpen}
+        title="Delete All Stored Data"
+        message="This will permanently erase all check-in logs and journal entries from your workspace. This action cannot be undone."
+        confirmLabel="Delete My Data"
+        loading={loading}
+        onConfirm={handleConfirmDeleteAll}
+        onCancel={() => setIsConfirmOpen(false)}
+      />
     </div>
   );
 }

@@ -1,77 +1,129 @@
 /**
  * MindSense API Client
  * ----------------------------------------------------
- * Connects to the Express backend with automatic fallback to client-side
- * storage and local NLP evaluation when running standalone.
+ * Connects to the Express backend.
+ * Tokens are stored in memory only — the HttpOnly session cookie
+ * set by the server handles persistent authentication.
+ * localStorage is used only for non-sensitive UI preferences.
  */
 
 import { analyzeEmotionClient } from '../services/emotionAnalyzerClient.js';
 
-const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) || '/api';
+const API_BASE =
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) || '/api';
 
 class ApiClient {
   constructor() {
-    this.token = localStorage.getItem('mindsense_token') || 'usr_alex_demo_01';
+    // Token kept in memory only — NOT localStorage.
+    // The server also sets an HttpOnly cookie for browser requests.
+    this._memToken = null;
+    // In-flight GET request deduplication map
+    this._inflight = new Map();
   }
 
   setToken(token) {
-    this.token = token;
-    if (token) {
-      localStorage.setItem('mindsense_token', token);
-    } else {
-      localStorage.removeItem('mindsense_token');
-    }
+    this._memToken = token || null;
+    // No localStorage — tokens must not be accessible to JavaScript on the page.
   }
 
   getToken() {
-    return this.token;
+    return this._memToken;
+  }
+
+  clearToken() {
+    this._memToken = null;
+  }
+
+  _getCookie(name) {
+    if (typeof document === 'undefined') return null;
+    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+    return match ? decodeURIComponent(match[1]) : null;
   }
 
   async request(endpoint, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const isGet = method === 'GET';
+    const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+    const csrfToken = isMutating ? this._getCookie('csrfToken') : null;
+
+    // Deduplicate concurrent identical GET requests
+    if (isGet && this._inflight.has(endpoint)) {
+      return this._inflight.get(endpoint);
+    }
+
     const headers = {
       'Content-Type': 'application/json',
-      ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
+      // Send token in Authorization header for SPA requests.
+      // The server also reads the HttpOnly cookie — both methods are supported.
+      ...(this._memToken ? { Authorization: `Bearer ${this._memToken}` } : {}),
+      ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
       ...(options.headers || {})
     };
 
-    try {
-      const res = await fetch(`${API_BASE}${endpoint}`, {
-        ...options,
-        headers
-      });
+    const runFetch = async () => {
+      const controller = new AbortController();
+      const timeoutMs = options.timeoutMs || 10000;
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `HTTP error ${res.status}`);
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          ...options,
+          headers,
+          signal: options.signal || controller.signal,
+          credentials: 'include'  // include HttpOnly session cookie
+        });
+
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({}));
+          const httpErr = new Error(errorData.error || `HTTP error ${res.status}`);
+          httpErr.isHttpError = true;
+          httpErr.status = res.status;
+          throw httpErr;
+        }
+
+        return await res.json();
+      } catch (err) {
+        if (err.isHttpError) {
+          throw err;
+        }
+        console.warn(`API call ${endpoint} failed or server offline, falling back:`, err.message);
+        return this._handleFallback(endpoint, options);
+      } finally {
+        clearTimeout(timer);
+        if (isGet) this._inflight.delete(endpoint);
       }
+    };
 
-      return await res.json();
-    } catch (err) {
-      console.warn(`API call ${endpoint} failed or server offline, falling back:`, err.message);
-      return this.handleFallback(endpoint, options);
-    }
+    const promise = runFetch();
+    if (isGet) this._inflight.set(endpoint, promise);
+    return promise;
   }
 
-  // Graceful client-side fallback if server is offline or in pure client mode
-  handleFallback(endpoint, options) {
+  // Graceful client-side fallback when server is offline / running standalone
+  _handleFallback(endpoint, options) {
     if (endpoint === '/analyze') {
       const body = JSON.parse(options.body || '{}');
       return analyzeEmotionClient(body.text, body.inputType);
     }
 
     if (endpoint === '/auth/guest') {
-      this.setToken('usr_guest_demo');
+      // In offline mode, return a temporary guest object — no token stored
       return {
-        token: 'usr_guest_demo',
-        user: { id: 'usr_guest_demo', name: 'Guest Explorer', email: 'guest@mindsense.local', isGuest: true }
+        token: null,
+        user: { id: 'usr_guest_demo', name: 'Guest User', email: 'guest@mindsense.local', isGuest: true }
       };
     }
 
-    // LocalStorage backed fallbacks for activities
+    if (endpoint === '/auth/me' && !this._memToken) {
+      return { fallback: true };
+    }
+
+    // LocalStorage backed fallbacks for activities (offline only)
     if (endpoint.startsWith('/activities')) {
       const stored = JSON.parse(localStorage.getItem('mindsense_offline_activities') || '[]');
       if (options.method === 'POST') {
-        const item = { id: 'act_' + Date.now(), ...JSON.parse(options.body), completed: false, skipped: false };
+        const body = JSON.parse(options.body || '{}');
+        const item = { id: 'act_' + Date.now(), ...body, completed: false, skipped: false };
         stored.push(item);
         localStorage.setItem('mindsense_offline_activities', JSON.stringify(stored));
         return { activity: item };
@@ -79,11 +131,12 @@ class ApiClient {
       return { activities: stored };
     }
 
-    // LocalStorage backed fallbacks for exercise plans
+    // LocalStorage backed fallbacks for exercise plans (offline only)
     if (endpoint.startsWith('/exercise-plans')) {
       const stored = JSON.parse(localStorage.getItem('mindsense_offline_plans') || '[]');
       if (options.method === 'POST') {
-        const plan = { id: 'exp_' + Date.now(), ...JSON.parse(options.body), currentLevel: 1, currentSets: 3, currentReps: 8, active: true };
+        const body = JSON.parse(options.body || '{}');
+        const plan = { id: 'exp_' + Date.now(), ...body, currentLevel: 1, currentSets: 3, currentReps: 8, active: true };
         stored.push(plan);
         localStorage.setItem('mindsense_offline_plans', JSON.stringify(stored));
         return { plan };
@@ -91,35 +144,19 @@ class ApiClient {
       return { plans: stored };
     }
 
-    if (endpoint.startsWith('/gamification')) {
-      return {
-        gamification: {
-          xp: 380,
-          level: 3,
-          currentStreak: 5,
-          unlockedAchievements: ['first_checkin', 'first_workout', 'first_mission', 'streak_3', 'streak_5']
-        }
-      };
-    }
+    if (endpoint.startsWith('/quiz')) return { results: [] };
 
-    if (endpoint.startsWith('/quiz')) {
-      return { results: [] };
-    }
-
-    if (endpoint.startsWith('/games')) {
-      return { scores: [] };
-    }
-
-    // Default empty array/object
     return { fallback: true };
   }
 
-  // --- Auth ---
+  // ─── Auth ────────────────────────────────────────────────────────────────
   async login(email, password) {
     const res = await this.request('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password })
     });
+    // Store token in memory for Authorization header on subsequent requests.
+    // The server also sets an HttpOnly cookie — the cookie handles page refreshes.
     if (res.token) this.setToken(res.token);
     return res;
   }
@@ -143,11 +180,22 @@ class ApiClient {
     return this.request('/auth/me');
   }
 
-  logout() {
-    this.setToken(null);
+  async logout() {
+    try {
+      // Tell the server to revoke the token and clear HttpOnly cookies
+      await this.request('/auth/logout', { method: 'POST' });
+    } catch {
+      // Ignore network errors on logout
+    } finally {
+      this.clearToken();
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('mindsense_offline_activities');
+        localStorage.removeItem('mindsense_offline_plans');
+      }
+    }
   }
 
-  // --- Emotion Analysis ---
+  // ─── Emotion Analysis ────────────────────────────────────────────────────
   async analyze(text, inputType = 'text') {
     return this.request('/analyze', {
       method: 'POST',
@@ -155,120 +203,96 @@ class ApiClient {
     });
   }
 
-  // --- Check-Ins ---
-  async getCheckIns(days = null) {
-    const query = days ? `?days=${days}` : '';
+  // ─── Check-Ins ───────────────────────────────────────────────────────────
+  async getCheckIns(days = null, { page, limit } = {}) {
+    const params = new URLSearchParams();
+    if (days) params.set('days', String(days));
+    if (page) params.set('page', String(page));
+    if (limit) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
     return this.request(`/checkins${query}`);
   }
 
   async saveCheckIn(checkinData) {
-    return this.request('/checkins', {
-      method: 'POST',
-      body: JSON.stringify(checkinData)
-    });
+    return this.request('/checkins', { method: 'POST', body: JSON.stringify(checkinData) });
   }
 
   async deleteCheckIn(id) {
     return this.request(`/checkins/${id}`, { method: 'DELETE' });
   }
 
-  // --- Journals / Diary ---
-  async getJournals() {
-    return this.request('/journals');
+  // ─── Journals ────────────────────────────────────────────────────────────
+  async getJournals({ page, limit } = {}) {
+    const params = new URLSearchParams();
+    if (page) params.set('page', String(page));
+    if (limit) params.set('limit', String(limit));
+    const query = params.toString() ? `?${params.toString()}` : '';
+    return this.request(`/journals${query}`);
   }
 
   async saveJournal({ title, content, mood, tags }) {
-    return this.request('/journals', {
-      method: 'POST',
-      body: JSON.stringify({ title, content, mood, tags })
-    });
+    return this.request('/journals', { method: 'POST', body: JSON.stringify({ title, content, mood, tags }) });
   }
 
   async updateJournal(id, { title, content, mood, tags }) {
-    return this.request(`/journals/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify({ title, content, mood, tags })
-    });
+    return this.request(`/journals/${id}`, { method: 'PUT', body: JSON.stringify({ title, content, mood, tags }) });
   }
 
   async deleteJournal(id) {
     return this.request(`/journals/${id}`, { method: 'DELETE' });
   }
 
-  // --- Activities / My Day Missions (Section 1 & 10) ---
+  // ─── Activities ──────────────────────────────────────────────────────────
   async getActivities(date = null) {
     const query = date ? `?date=${date}` : '';
     return this.request(`/activities${query}`);
   }
 
   async addActivity(data) {
-    return this.request('/activities', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    });
+    return this.request('/activities', { method: 'POST', body: JSON.stringify(data) });
   }
 
   async updateActivity(id, updates) {
-    return this.request(`/activities/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(updates)
-    });
+    return this.request(`/activities/${id}`, { method: 'PUT', body: JSON.stringify(updates) });
   }
 
   async toggleActivity(id) {
-    return this.request(`/activities/${id}/toggle`, {
-      method: 'PATCH'
-    });
+    return this.request(`/activities/${id}/toggle`, { method: 'PATCH' });
   }
 
   async skipActivity(id) {
-    return this.request(`/activities/${id}/skip`, {
-      method: 'PATCH'
-    });
+    return this.request(`/activities/${id}/skip`, { method: 'PATCH' });
   }
 
   async deleteActivity(id) {
-    return this.request(`/activities/${id}`, {
-      method: 'DELETE'
-    });
+    return this.request(`/activities/${id}`, { method: 'DELETE' });
   }
 
-  // --- Exercise Plans (Section 3-6) ---
+  // ─── Exercise Plans ──────────────────────────────────────────────────────
   async getExercisePlans() {
     return this.request('/exercise-plans');
   }
 
   async createExercisePlan(data) {
-    return this.request('/exercise-plans', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    });
+    return this.request('/exercise-plans', { method: 'POST', body: JSON.stringify(data) });
   }
 
   async updateExercisePlan(id, updates) {
-    return this.request(`/exercise-plans/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(updates)
-    });
+    return this.request(`/exercise-plans/${id}`, { method: 'PUT', body: JSON.stringify(updates) });
   }
 
   async deleteExercisePlan(id) {
-    return this.request(`/exercise-plans/${id}`, {
-      method: 'DELETE'
-    });
+    return this.request(`/exercise-plans/${id}`, { method: 'DELETE' });
   }
 
-  // --- Workout Sessions & Feedback (Section 7-9) ---
+  // ─── Workout Sessions ────────────────────────────────────────────────────
   async getWorkouts(date = null) {
     const query = date ? `?date=${date}` : '';
     return this.request(`/workouts${query}`);
   }
 
   async saveWorkoutSession(sessionData) {
-    return this.request('/workouts', {
-      method: 'POST',
-      body: JSON.stringify(sessionData)
-    });
+    return this.request('/workouts', { method: 'POST', body: JSON.stringify(sessionData) });
   }
 
   async submitWorkoutFeedback(id, feedback, adjustmentChoice = null) {
@@ -278,57 +302,27 @@ class ApiClient {
     });
   }
 
-  // --- Gamification, XP & Streaks (Section 15-16) ---
-  async getGamification() {
-    return this.request('/gamification');
-  }
-
-  async addXP(amount, reason = '') {
-    return this.request('/gamification/add-xp', {
-      method: 'POST',
-      body: JSON.stringify({ amount, reason })
-    });
-  }
-
-  // --- Daily Quiz (Section 12) ---
+  // ─── Daily Quiz ──────────────────────────────────────────────────────────
   async getQuizResults() {
     return this.request('/quiz');
   }
 
   async saveQuizResult(quizData) {
-    return this.request('/quiz', {
-      method: 'POST',
-      body: JSON.stringify(quizData)
-    });
+    return this.request('/quiz', { method: 'POST', body: JSON.stringify(quizData) });
   }
 
-  // --- Mini Games (Section 13) ---
-  async getGameScores() {
-    return this.request('/games');
-  }
-
-  async saveGameScore(gameData) {
-    return this.request('/games', {
-      method: 'POST',
-      body: JSON.stringify(gameData)
-    });
-  }
-
-  // --- Insights ---
+  // ─── Insights ────────────────────────────────────────────────────────────
   async getInsights() {
     return this.request('/insights');
   }
 
-  // --- Settings & Privacy ---
+  // ─── Settings & Privacy ──────────────────────────────────────────────────
   async getSettings() {
     return this.request('/settings');
   }
 
   async updateSettings(settings) {
-    return this.request('/settings', {
-      method: 'PUT',
-      body: JSON.stringify(settings)
-    });
+    return this.request('/settings', { method: 'PUT', body: JSON.stringify(settings) });
   }
 
   async deleteUserData() {

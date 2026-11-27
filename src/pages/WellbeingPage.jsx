@@ -13,7 +13,6 @@ import BreathingWidget from '../components/BreathingWidget.jsx';
 import { api } from '../api/client.js';
 
 export default function WellbeingPage() {
-  // Reflection Questions State
   const [reflectionAnswers, setReflectionAnswers] = useState({
     well: '',
     difficult: '',
@@ -22,11 +21,9 @@ export default function WellbeingPage() {
   });
   const [reflectionSaved, setReflectionSaved] = useState(false);
 
-  // Short Break Timer State (5 minutes)
   const [breakRunning, setBreakRunning] = useState(false);
-  const [breakSeconds, setBreakSeconds] = useState(300); // 5 min
+  const [breakSeconds, setBreakSeconds] = useState(300);
 
-  // Sleep wind-down checklist state
   const [sleepChecks, setSleepChecks] = useState({
     screens: false,
     water: false,
@@ -51,7 +48,7 @@ export default function WellbeingPage() {
   }, [breakRunning, breakSeconds]);
 
   const handleSaveReflection = async () => {
-    const combinedContent = `Daily Reflection:\n\n• What went well today:\n${reflectionAnswers.well || 'N/A'}\n\n• What was difficult:\n${reflectionAnswers.difficult || 'N/A'}\n\n• What I am grateful for:\n${reflectionAnswers.grateful || 'N/A'}\n\n• What I would like to improve tomorrow:\n${reflectionAnswers.improve || 'N/A'}`;
+    const combinedContent = `Daily Reflection:\n\n• What went well today:\n${reflectionAnswers.well || 'N/A'}\n\n• What felt demanding:\n${reflectionAnswers.difficult || 'N/A'}\n\n• Appreciation:\n${reflectionAnswers.grateful || 'N/A'}\n\n• Boundary for tomorrow:\n${reflectionAnswers.improve || 'N/A'}`;
 
     try {
       await api.saveJournal({
@@ -62,7 +59,7 @@ export default function WellbeingPage() {
       setReflectionSaved(true);
       setTimeout(() => setReflectionSaved(false), 4000);
     } catch (err) {
-      console.warn('Failed to auto-save reflection:', err);
+      console.warn('Failed to save reflection:', err);
     }
   };
 
@@ -75,79 +72,63 @@ export default function WellbeingPage() {
   return (
     <div className="content-wrapper">
       <div className="page-header">
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          fontSize: '0.72rem',
-          fontFamily: 'var(--font-mono)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
-          color: 'var(--cyan-accent)',
-          marginBottom: '6px'
-        }}>
-          <HeartPulse size={13} />
-          <span>Evidence-Based Self-Care Modalities</span>
-        </div>
-        <h1 className="page-title">Well-Being & Physiological Recovery</h1>
+        <span className="section-eyebrow">Recovery</span>
+        <h1 className="page-title">Well-Being Tools</h1>
         <p className="page-subtitle">
-          Scientifically grounded, low-friction micro-practices to regulate autonomic arousal and restore mental clarity during demanding work.
+          Structured breathing pacers, screen rest timers, and end-of-day wind-down practices.
         </p>
       </div>
 
-      {/* Grid: Breathing Pacer + Short Screen Break */}
-      <div className="grid-2" style={{ marginBottom: '28px', alignItems: 'stretch' }}>
-        {/* Breathing Exercise */}
+      {/* Breathing Pacer + Cognitive Break Timer */}
+      <div className="grid-2" style={{ marginBottom: '22px', alignItems: 'stretch' }}>
         <div>
           <BreathingWidget />
         </div>
 
-        {/* Short Break 5-Minute Timer */}
-        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '28px 24px' }}>
+        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '24px' }}>
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(56, 189, 248, 0.1)',
+                  background: 'var(--cyan-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: 'var(--cyan-accent)'
                 }}>
-                  <Coffee size={17} />
+                  <Coffee size={16} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Cognitive Screen Break</h3>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>Screen Break Timer</h3>
                   <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                    20-20-20 Rule Protocol
+                    5-Minute Reset
                   </span>
                 </div>
               </div>
 
-              <span className={`badge ${breakRunning ? 'badge-happy' : 'badge-neutral'}`} style={{ textTransform: 'uppercase' }}>
-                {breakRunning ? 'Session Live' : 'Idle'}
+              <span className={`badge ${breakRunning ? 'badge-happy' : 'badge-neutral'}`}>
+                {breakRunning ? 'Active' : 'Ready'}
               </span>
             </div>
 
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '22px' }}>
-              Continuous visual fixation on IDEs or documentation depletes attentional capacity. Disengage your gaze, stand up, and look at an object 20 feet away.
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '20px' }}>
+              Step away from sustained screen focus, relax your shoulders, and rest your eyes on a distant point.
             </p>
 
-            {/* Monospaced Precision Countdown Display */}
             <div style={{
-              background: 'rgba(6, 15, 30, 0.65)',
+              background: 'var(--bg-input)',
               border: '1px solid var(--border-color)',
               borderRadius: 'var(--radius-md)',
-              padding: '24px 20px',
+              padding: '22px 20px',
               textAlign: 'center',
               marginBottom: '20px'
             }}>
-              <div style={{
-                fontSize: '3.4rem',
-                fontWeight: 800,
+              <div className="tabular-nums" style={{
+                fontSize: '3.1rem',
+                fontWeight: 700,
                 fontFamily: 'var(--font-mono)',
                 color: breakRunning ? 'var(--cyan-accent)' : 'var(--text-primary)',
                 letterSpacing: '-0.02em',
@@ -157,173 +138,149 @@ export default function WellbeingPage() {
                 {String(Math.floor(breakSeconds / 60)).padStart(2, '0')}:
                 {String(breakSeconds % 60).padStart(2, '0')}
               </div>
-              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                {breakRunning ? 'Timer active — hydrate, step outside, relax neck' : 'Standard 5-minute cognitive rest block'}
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                {breakRunning ? 'Rest interval running' : '5-minute recovery block'}
               </span>
             </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
             <button
-              className={`btn ${breakRunning ? 'btn-secondary' : 'btn-accent'}`}
+              className={`btn ${breakRunning ? 'btn-secondary' : 'btn-primary'} btn-sm`}
               onClick={() => setBreakRunning(!breakRunning)}
-              style={{ minWidth: '160px' }}
+              style={{ minWidth: '140px' }}
             >
-              <Clock size={15} />
-              <span>{breakRunning ? 'Pause Interval' : 'Start 5-Min Rest'}</span>
+              <Clock size={14} />
+              <span>{breakRunning ? 'Pause' : 'Start 5-Min Break'}</span>
             </button>
             <button
-              className="btn btn-outline"
+              className="btn btn-outline btn-sm"
               onClick={() => { setBreakRunning(false); setBreakSeconds(300); }}
               title="Reset to 5:00"
               aria-label="Reset timer"
             >
-              <RotateCcw size={15} />
+              <RotateCcw size={14} />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Daily Reflection Module */}
-      <div className="glass-card" style={{ marginBottom: '28px', padding: '28px 24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+      {/* End-of-Day Reflection */}
+      <div className="glass-card" style={{ marginBottom: '22px', padding: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                background: 'rgba(37, 99, 235, 0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--primary-blue)'
-              }}>
-                <Sparkles size={17} />
-              </div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Structured End-of-Day Reflection</h3>
+              <Sparkles size={17} style={{ color: 'var(--primary-blue)' }} />
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>End-of-Day Reflection</h3>
             </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-              Four targeted cognitive inquiries to transition from task execution to parasympathetic recovery.
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+              Close out the workday with four brief prompts. Entries save directly to your Journal.
             </p>
           </div>
 
-          {reflectionSaved ? (
+          {reflectionSaved && (
             <span style={{
               color: 'var(--emo-happy)',
-              background: 'rgba(52, 211, 153, 0.12)',
-              border: '1px solid rgba(52, 211, 153, 0.3)',
-              padding: '6px 12px',
-              borderRadius: '999px',
-              fontSize: '0.8rem',
+              background: 'var(--emo-happy-bg)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+              padding: '5px 12px',
+              borderRadius: 'var(--radius-full)',
+              fontSize: '0.78rem',
               fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px'
             }}>
-              <CheckCircle size={14} /> Saved into Journal History
-            </span>
-          ) : (
-            <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-              Auto-syncs as a Mood Journal record
+              <CheckCircle size={13} /> Saved to Journal
             </span>
           )}
         </div>
 
-        <div className="grid-2" style={{ gap: '18px', marginBottom: '20px' }}>
+        <div className="grid-2" style={{ gap: '16px', marginBottom: '18px' }}>
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" style={{ fontSize: '0.825rem' }}>
-              1. What went well today? <span style={{ color: 'var(--text-muted)' }}>(micro-wins, breakthroughs)</span>
-            </label>
+            <label className="form-label">1. What went well today?</label>
             <textarea
               className="form-textarea"
               rows={3}
-              placeholder="e.g. Debugged an elusive async race condition, attended lecture on time..."
+              placeholder="e.g. Resolved a key project blocker, kept clear focus..."
               value={reflectionAnswers.well}
               onChange={e => setReflectionAnswers({ ...reflectionAnswers, well: e.target.value })}
-              style={{ minHeight: '85px', fontSize: '0.85rem' }}
+              style={{ minHeight: '80px', fontSize: '0.85rem' }}
             />
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" style={{ fontSize: '0.825rem' }}>
-              2. What felt difficult or demanding? <span style={{ color: 'var(--text-muted)' }}>(stressors, fatigue)</span>
-            </label>
+            <label className="form-label">2. What felt demanding?</label>
             <textarea
               className="form-textarea"
               rows={3}
-              placeholder="e.g. Felt overwhelmed with back-to-back commitments..."
+              placeholder="e.g. Back-to-back meetings left little recovery buffer..."
               value={reflectionAnswers.difficult}
               onChange={e => setReflectionAnswers({ ...reflectionAnswers, difficult: e.target.value })}
-              style={{ minHeight: '85px', fontSize: '0.85rem' }}
+              style={{ minHeight: '80px', fontSize: '0.85rem' }}
             />
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" style={{ fontSize: '0.825rem' }}>
-              3. What is one thing you appreciate right now?
-            </label>
+            <label className="form-label">3. One thing you appreciate today:</label>
             <textarea
               className="form-textarea"
               rows={3}
-              placeholder="e.g. A hot cup of tea, a good playlist, a supportive conversation..."
+              placeholder="e.g. Supportive colleague feedback, quiet lunch break..."
               value={reflectionAnswers.grateful}
               onChange={e => setReflectionAnswers({ ...reflectionAnswers, grateful: e.target.value })}
-              style={{ minHeight: '85px', fontSize: '0.85rem' }}
+              style={{ minHeight: '80px', fontSize: '0.85rem' }}
             />
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="form-label" style={{ fontSize: '0.825rem' }}>
-              4. One small boundary or adjustment for tomorrow:
-            </label>
+            <label className="form-label">4. One boundary for tomorrow:</label>
             <textarea
               className="form-textarea"
               rows={3}
-              placeholder="e.g. Close IDE at 10:30 PM, drink water before morning coffee..."
+              placeholder="e.g. Disconnect from laptop by 7:00 PM..."
               value={reflectionAnswers.improve}
               onChange={e => setReflectionAnswers({ ...reflectionAnswers, improve: e.target.value })}
-              style={{ minHeight: '85px', fontSize: '0.85rem' }}
+              style={{ minHeight: '80px', fontSize: '0.85rem' }}
             />
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
             onClick={handleSaveReflection}
             disabled={!reflectionAnswers.well && !reflectionAnswers.difficult && !reflectionAnswers.grateful && !reflectionAnswers.improve}
           >
-            <Check size={15} />
-            <span>Save to Mood Journal</span>
+            <Check size={14} />
+            <span>Save to Journal</span>
           </button>
         </div>
       </div>
 
-      {/* Grid: Sleep Wind-down Checklist + Positive Micro-Habits */}
+      {/* Sleep Checklist + Micro-Resets */}
       <div className="grid-2">
-        {/* Sleep Wind-Down Checklist */}
         <div className="glass-card" style={{ padding: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Moon size={18} style={{ color: 'var(--purple-accent)' }} />
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Sleep Wind-Down Protocol</h3>
+              <Moon size={17} style={{ color: 'var(--purple-accent)' }} />
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Evening Wind-Down</h3>
             </div>
-            <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-              {completedSleepCount}/4 Ready
+            <span className="tabular-nums" style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+              {completedSleepCount}/4 complete
             </span>
           </div>
 
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '18px' }}>
-            Memory consolidation and emotional equilibrium depend on uninterrupted delta sleep cycles.
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+            Consistent evening cues support deeper restorative sleep.
           </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {[
-              { id: 'screens', label: 'Dim blue-light or enable night shift filter 30 min before bed' },
-              { id: 'water', label: 'Hydrate with a half-glass of room temperature water' },
-              { id: 'dark', label: 'Darken bedroom environment & quiet background audio' },
-              { id: 'temperature', label: 'Maintain cool room ventilation (around 19°C / 66°F)' }
+              { id: 'screens', label: 'Dim displays or enable night shift 30 minutes before sleep' },
+              { id: 'water', label: 'Drink a small glass of water' },
+              { id: 'dark', label: 'Reduce ambient light and background noise' },
+              { id: 'temperature', label: 'Cool bedroom ventilation (around 19°C / 66°F)' }
             ].map(item => (
               <div
                 key={item.id}
@@ -332,31 +289,30 @@ export default function WellbeingPage() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
-                  padding: '10px 14px',
-                  background: sleepChecks[item.id] ? 'rgba(56, 189, 248, 0.06)' : 'rgba(6, 15, 30, 0.5)',
+                  padding: '10px 12px',
+                  background: 'var(--bg-input)',
                   borderRadius: 'var(--radius-sm)',
-                  border: `1px solid ${sleepChecks[item.id] ? 'rgba(56, 189, 248, 0.3)' : 'var(--border-color)'}`,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
+                  border: `1px solid ${sleepChecks[item.id] ? 'var(--border-subtle)' : 'var(--border-color)'}`,
+                  cursor: 'pointer'
                 }}
               >
                 <div style={{
-                  width: '18px',
-                  height: '18px',
+                  width: '17px',
+                  height: '17px',
                   borderRadius: '4px',
-                  border: `2px solid ${sleepChecks[item.id] ? 'var(--cyan-accent)' : 'var(--border-color)'}`,
-                  background: sleepChecks[item.id] ? 'var(--cyan-accent)' : 'transparent',
+                  border: `1.5px solid ${sleepChecks[item.id] ? 'var(--primary-blue)' : 'var(--border-strong)'}`,
+                  background: sleepChecks[item.id] ? 'var(--primary-blue)' : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#060F1E',
+                  color: '#FFFFFF',
                   flexShrink: 0
                 }}>
-                  {sleepChecks[item.id] && <Check size={12} strokeWidth={3} />}
+                  {sleepChecks[item.id] && <Check size={11} strokeWidth={3} />}
                 </div>
                 <span style={{
-                  fontSize: '0.84rem',
-                  color: sleepChecks[item.id] ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  fontSize: '0.83rem',
+                  color: sleepChecks[item.id] ? 'var(--text-muted)' : 'var(--text-primary)',
                   textDecoration: sleepChecks[item.id] ? 'line-through' : 'none'
                 }}>
                   {item.label}
@@ -366,45 +322,44 @@ export default function WellbeingPage() {
           </div>
         </div>
 
-        {/* Positive Micro-Activities */}
         <div className="glass-card" style={{ padding: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <HeartPulse size={18} style={{ color: 'var(--emo-happy)' }} />
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Physiological Micro-Resets</h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+            <HeartPulse size={17} style={{ color: 'var(--emo-happy)' }} />
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Quick Physical Resets</h3>
           </div>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '18px' }}>
-            Immediate somatic interventions that down-regulate sympathetic nervous system tone:
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+            Short physical resets for high-intensity workdays:
           </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {[
               {
-                title: 'Cold Water Vagal Stimulation',
-                desc: 'Splash cool water on your face or rinse wrists for 30s to stimulate vagal nerve tone.'
+                title: 'Cool Water Reset',
+                desc: 'Splash cool water on your face or wrists for 20–30 seconds to slow down stress arousal.'
               },
               {
-                title: 'Natural Sunlight Exposure',
-                desc: 'Step into direct or ambient daylight for 5 minutes to anchor circadian dopamine levels.'
+                title: 'Natural Daylight Exposure',
+                desc: 'Step outside or near a window for 5 minutes to support alertness and circadian rhythm.'
               },
               {
-                title: 'Cervical Spine Decompression',
-                desc: 'Slowly roll shoulders backward 8 times and gently tilt ears toward shoulders.'
+                title: 'Neck & Shoulder Release',
+                desc: 'Roll shoulders back slowly and gently stretch neck tension after prolonged desk focus.'
               },
               {
-                title: 'Auditory Grounding Track',
-                desc: 'Listen to ambient lo-fi or natural rain audio with headphones, closing eyes for 2 minutes.'
+                title: 'Two-Minute Quiet Pause',
+                desc: 'Close your eyes for two minutes between demanding blocks to reset attention.'
               }
             ].map((act, i) => (
               <div
                 key={i}
                 style={{
-                  background: 'rgba(6, 15, 30, 0.5)',
-                  padding: '12px 14px',
+                  background: 'var(--bg-input)',
+                  padding: '11px 14px',
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid var(--border-color)'
                 }}
               >
-                <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>{act.title}</div>
+                <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>{act.title}</div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px', lineHeight: 1.45 }}>{act.desc}</div>
               </div>
             ))}

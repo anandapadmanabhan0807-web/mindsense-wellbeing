@@ -27,8 +27,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Security audit (fail on high/critical CVEs)
+        run: npm audit --audit-level=high
+
       - name: Run linter
         run: npm run lint
 
       - name: Run production build
         run: npm run build
+        env:
+          # Provide a dummy secret so the build can validate the env var check
+          JWT_SECRET: ci_placeholder_secret_for_build_only_32chars_min
+          FRONTEND_URL: http://localhost:3000
+          NODE_ENV: production

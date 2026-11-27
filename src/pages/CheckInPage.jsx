@@ -5,22 +5,24 @@ import {
   Play,
   Pause,
   Trash2,
-  Sparkles,
   ArrowRight,
   RefreshCw,
-  BookmarkCheck,
+  CheckCircle2,
   HeartPulse,
   AlertTriangle,
-  Info,
-  ShieldCheck,
-  Sliders
+  Info
 } from 'lucide-react';
 import EmotionDistributionChart from '../components/EmotionDistributionChart.jsx';
-import AnalysisPipelineViewer from '../components/AnalysisPipelineViewer.jsx';
 import { api } from '../api/client.js';
 
+const PROMPT_CHIPS = [
+  'High workload across meetings today, trying to stay centered and focused.',
+  'Completed key deliverables and felt calm after wrapping up on schedule.',
+  'Feeling slightly anxious about an upcoming presentation tomorrow.',
+  'Had a quiet, restorative morning with steady energy and focus.'
+];
+
 export default function CheckInPage({
-  user: _user,
   onCheckInSaved,
   onNavigate,
   onTriggerCrisis
@@ -28,7 +30,6 @@ export default function CheckInPage({
   const [inputMode, setInputMode] = useState('text'); // 'text' | 'voice'
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
-  const [analysisStage, setAnalysisStage] = useState(0); // 0 to 5
   const [error, setError] = useState('');
   const [analysisResult, setAnalysisResult] = useState(null);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -39,24 +40,20 @@ export default function CheckInPage({
   const [audioUrl, setAudioUrl] = useState(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [speechSupported, setSpeechSupported] = useState(true);
 
   const mediaRecorderRef = useRef(null);
+  const recognitionRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recordingTimerRef = useRef(null);
   const audioElementRef = useRef(null);
 
-  // Sample prompt chips for user inspiration
-  const promptChips = [
-    "I'm feeling a little tired today because of long study hours...",
-    "Had a really productive day and felt calm after finishing tasks.",
-    "Feeling slightly anxious about tomorrow's presentation.",
-    "Enjoying a relaxed weekend morning with some tea and quiet time."
-  ];
-
-  // Voice Recording Clean Cleanup
   useEffect(() => {
     return () => {
       clearInterval(recordingTimerRef.current);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch { /* ignore */ }
+      }
       if (audioUrl) URL.revokeObjectURL(audioUrl);
     };
   }, [audioUrl]);
@@ -66,6 +63,32 @@ export default function CheckInPage({
     setAudioUrl(null);
     setVoiceTranscript('');
     audioChunksRef.current = [];
+
+    // Try Web Speech API for real browser speech-to-text when supported
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        const recognition = new SpeechRec();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript + ' ';
+          }
+          setVoiceTranscript(transcript.trim());
+        };
+        recognition.onerror = () => { /* audio recorder remains active */ };
+        recognition.start();
+        recognitionRef.current = recognition;
+        setSpeechSupported(true);
+      } catch {
+        setSpeechSupported(false);
+      }
+    } else {
+      setSpeechSupported(false);
+    }
 
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
@@ -83,65 +106,55 @@ export default function CheckInPage({
           const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
           const url = URL.createObjectURL(audioBlob);
           setAudioUrl(url);
-
-          const demoTranscripts = [
-            "Today was a calm and restorative day. I made steady progress on my priorities and took a relaxing walk in the evening.",
-            "I'm feeling somewhat overwhelmed with upcoming deadlines and back-to-back commitments.",
-            "I had an encouraging conversation with my colleagues today and we hit our target milestones early."
-          ];
-          const chosen = demoTranscripts[Math.floor(Math.random() * demoTranscripts.length)];
-          setVoiceTranscript(chosen);
-
           stream.getTracks().forEach(track => track.stop());
         };
 
         mediaRecorder.start();
         setIsRecording(true);
         setRecordingSeconds(0);
-
         recordingTimerRef.current = setInterval(() => {
           setRecordingSeconds(sec => sec + 1);
         }, 1000);
-      } catch (err) {
-        console.warn('Microphone access denied or error, using demo voice flow:', err);
-        startDemoRecordingFallback();
+      } catch {
+        setError('Microphone permission is unavailable. You can still type your reflection directly or use Text Reflection mode.');
+        if (recognitionRef.current) {
+          try { recognitionRef.current.stop(); } catch { /* ignore */ }
+        }
       }
     } else {
-      startDemoRecordingFallback();
+      setError('Audio capture is not supported in this browser. Please use Text Reflection mode.');
     }
-  };
-
-  const startDemoRecordingFallback = () => {
-    setIsRecording(true);
-    setRecordingSeconds(0);
-    recordingTimerRef.current = setInterval(() => {
-      setRecordingSeconds(sec => sec + 1);
-    }, 1000);
   };
 
   const handleStopRecording = () => {
     clearInterval(recordingTimerRef.current);
     setIsRecording(false);
 
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch { /* ignore */ }
+    }
+
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
       mediaRecorderRef.current.stop();
-    } else {
-      setAudioUrl('demo_audio');
-      setVoiceTranscript("I woke up feeling relaxed and took some time to breathe deeply before beginning work.");
     }
   };
 
   const handleDeleteRecording = () => {
-    if (audioUrl && audioUrl !== 'demo_audio') {
+    if (audioUrl) {
       URL.revokeObjectURL(audioUrl);
+    }
+    if (audioElementRef.current) {
+      audioElementRef.current.pause();
+      audioElementRef.current = null;
     }
     setAudioUrl(null);
     setVoiceTranscript('');
     setRecordingSeconds(0);
+    setIsPlayingAudio(false);
   };
 
   const handleTogglePlayAudio = () => {
-    if (!audioElementRef.current && audioUrl && audioUrl !== 'demo_audio') {
+    if (!audioElementRef.current && audioUrl) {
       audioElementRef.current = new Audio(audioUrl);
       audioElementRef.current.onended = () => setIsPlayingAudio(false);
     }
@@ -149,55 +162,36 @@ export default function CheckInPage({
     if (isPlayingAudio) {
       if (audioElementRef.current) audioElementRef.current.pause();
       setIsPlayingAudio(false);
-    } else {
-      if (audioElementRef.current) {
-        audioElementRef.current.play();
-      }
+    } else if (audioElementRef.current) {
+      audioElementRef.current.play();
       setIsPlayingAudio(true);
-      if (audioUrl === 'demo_audio') {
-        setTimeout(() => setIsPlayingAudio(false), Math.max(recordingSeconds * 1000, 2000));
-      }
     }
   };
 
-  // Submit Text or Voice for Professional 6-Stage Analysis Flow
   const handleAnalyze = async () => {
     const inputContent = inputMode === 'text' ? text.trim() : voiceTranscript.trim();
 
     if (!inputContent) {
-      setError("Please write a few sentences about how you're feeling before analyzing.");
+      setError(
+        inputMode === 'voice'
+          ? 'Please enter or transcribe a brief summary of your voice note before analyzing.'
+          : 'Please enter a few sentences about how you are feeling before analyzing.'
+      );
       return;
     }
 
     if (inputContent.length < 5) {
-      setError("Please write a little more about how you're feeling so our AI engine can assess it.");
+      setError('Please write a little more context so emotional tone can be evaluated accurately.');
       return;
     }
 
     setError('');
     setLoading(true);
-    setAnalysisStage(1);
-
-    // Progressive stage animations demonstrating the real pipeline
-    const timer1 = setTimeout(() => setAnalysisStage(2), 220);
-    const timer2 = setTimeout(() => setAnalysisStage(3), 480);
-    const timer3 = setTimeout(() => setAnalysisStage(4), 740);
-    const timer4 = setTimeout(() => setAnalysisStage(5), 980);
 
     try {
       const res = await api.analyze(inputContent, inputMode);
-
-      // Allow visual progression to finish gracefully
-      await new Promise(r => setTimeout(r, 1150));
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
-      clearTimeout(timer4);
-
       setAnalysisResult(res);
-      setAnalysisStage(0);
 
-      // Auto-save check-in to database so user progress is never lost
       try {
         await api.saveCheckIn({
           text: inputContent,
@@ -214,23 +208,16 @@ export default function CheckInPage({
         setSavedSuccess(false);
       }
 
-      // Trigger crisis modal if detected
       if (res.isCrisis) {
         onTriggerCrisis();
       }
     } catch {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
-      clearTimeout(timer4);
-      setError("We couldn't analyse this response right now. Please try again.");
+      setError('Unable to complete the evaluation right now. Please try again.');
     } finally {
       setLoading(false);
-      setAnalysisStage(0);
     }
   };
 
-  // Save Analysis to Database
   const handleSaveCheckIn = async () => {
     if (!analysisResult) return;
 
@@ -247,105 +234,84 @@ export default function CheckInPage({
       setSavedSuccess(true);
       if (onCheckInSaved) onCheckInSaved();
     } catch {
-      setError('Could not save check-in. It will remain visible in your current session.');
+      setError('Could not save check-in to history.');
     }
   };
 
   const handleResetCheckIn = () => {
     setAnalysisResult(null);
     setText('');
-    setVoiceTranscript('');
-    setAudioUrl(null);
+    handleDeleteRecording();
     setSavedSuccess(false);
     setError('');
   };
 
   return (
-    <div className="content-wrapper" style={{ maxWidth: '920px' }}>
-      <div className="page-header" style={{ textAlign: 'center', marginBottom: '28px' }}>
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          fontSize: '0.72rem',
-          fontFamily: 'var(--font-mono)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
-          color: 'var(--cyan-accent)',
-          marginBottom: '6px'
-        }}>
-          <Sliders size={13} />
-          <span>Affective Self-Awareness Demonstration</span>
+    <div className="content-wrapper">
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+        <div>
+          <span className="section-eyebrow">Check-In</span>
+          <h1 className="page-title">Emotional Check-In</h1>
+          <p className="page-subtitle">
+            Record how your day is going to evaluate emotional tone and receive targeted self-care recommendations.
+          </p>
         </div>
-        <h1 className="page-title">Reflect On Your Emotional State</h1>
-        <p className="page-subtitle" style={{ maxWidth: '620px', margin: '0 auto' }}>
-          Share your current thoughts in your own words. Our AI pipeline estimates emotional valence, computes model confidence, and offers personalized restorative micro-practices.
-        </p>
       </div>
 
       {!analysisResult ? (
-        /* Input Mode View: Text or Voice */
-        <div className="glass-card" style={{ padding: '28px 26px' }}>
+        <div className="glass-card" style={{ padding: '26px' }}>
           {/* Mode Switcher Tabs */}
           <div style={{
-            display: 'flex',
+            display: 'inline-flex',
             background: 'var(--bg-input)',
             padding: '3px',
             borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-color)',
-            maxWidth: '360px',
-            margin: '0 auto 24px'
+            marginBottom: '20px'
           }}>
             <button
               onClick={() => { setInputMode('text'); setError(''); }}
               style={{
-                flex: 1,
-                padding: '8px 14px',
+                padding: '7px 16px',
                 borderRadius: 'var(--radius-sm)',
-                fontSize: '0.85rem',
+                fontSize: '0.84rem',
                 fontWeight: 600,
                 color: inputMode === 'text' ? '#FFFFFF' : 'var(--text-secondary)',
                 background: inputMode === 'text' ? 'var(--primary-blue)' : 'transparent',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
                 transition: 'all 0.15s ease'
               }}
             >
-              <span>Text Reflection</span>
+              Text Reflection
             </button>
 
             <button
               onClick={() => { setInputMode('voice'); setError(''); }}
               style={{
-                flex: 1,
-                padding: '8px 14px',
+                padding: '7px 16px',
                 borderRadius: 'var(--radius-sm)',
-                fontSize: '0.85rem',
+                fontSize: '0.84rem',
                 fontWeight: 600,
                 color: inputMode === 'voice' ? '#FFFFFF' : 'var(--text-secondary)',
                 background: inputMode === 'voice' ? 'var(--primary-blue)' : 'transparent',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
+                gap: '6px',
                 transition: 'all 0.15s ease'
               }}
             >
-              <Mic size={15} />
+              <Mic size={14} />
               <span>Voice Capture</span>
             </button>
           </div>
 
           {error && (
             <div style={{
-              background: 'rgba(239, 68, 68, 0.12)',
+              background: 'rgba(239, 68, 68, 0.1)',
               border: '1px solid rgba(239, 68, 68, 0.25)',
               borderRadius: 'var(--radius-md)',
               padding: '10px 14px',
-              color: '#F87171',
-              fontSize: '0.85rem',
+              color: '#EF4444',
+              fontSize: '0.84rem',
               marginBottom: '18px',
               display: 'flex',
               alignItems: 'center',
@@ -356,50 +322,48 @@ export default function CheckInPage({
             </div>
           )}
 
-          {/* TEXT MODE */}
           {inputMode === 'text' && (
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                 <label className="form-label" style={{ marginBottom: 0 }}>
-                  Write a few sentences about your thoughts, workload, or current mood:
+                  Current reflection
                 </label>
-                <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                  {text.length} characters • {text.trim() ? text.trim().split(/\s+/).length : 0} words
+                <span className="tabular-nums" style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                  {text.length} chars · {text.trim() ? text.trim().split(/\s+/).length : 0} words
                 </span>
               </div>
 
               <textarea
                 className="form-textarea"
                 rows={6}
-                placeholder="e.g. I felt overwhelmed earlier due to assignments, but after a walk I feel more grounded and calm..."
+                placeholder="Write a few sentences about your workload, mindset, or how you feel right now..."
                 value={text}
                 onChange={e => setText(e.target.value)}
-                style={{ fontSize: '0.95rem', marginBottom: '16px' }}
+                style={{ fontSize: '0.93rem', marginBottom: '16px' }}
                 disabled={loading}
               />
 
-              {/* Sample Prompts */}
-              <div style={{ marginBottom: '24px' }}>
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
-                  Need inspiration? Click a reflection starter:
+              <div style={{ marginBottom: '22px' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '8px', fontWeight: 500 }}>
+                  Sample starters:
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {promptChips.map((chip, i) => (
+                  {PROMPT_CHIPS.map((chip, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setText(chip)}
                       style={{
-                        background: 'rgba(6, 15, 30, 0.55)',
+                        background: 'var(--bg-input)',
                         border: '1px solid var(--border-color)',
-                        borderRadius: '999px',
-                        padding: '6px 12px',
-                        fontSize: '0.75rem',
+                        borderRadius: 'var(--radius-full)',
+                        padding: '5px 12px',
+                        fontSize: '0.76rem',
                         color: 'var(--text-secondary)',
                         textAlign: 'left',
-                        transition: 'all 0.15s ease'
+                        transition: 'border-color 0.15s ease, color 0.15s ease'
                       }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--cyan-accent)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border-strong)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
                       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-color)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
                     >
                       {chip}
@@ -408,37 +372,37 @@ export default function CheckInPage({
                 </div>
               </div>
 
-              <button
-                className="btn btn-accent btn-lg"
-                style={{ width: '100%' }}
-                onClick={handleAnalyze}
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <span className="spinner" style={{ width: '18px', height: '18px' }} />
-                    <span>Executing Affective NLP Pipeline...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={18} />
-                    <span>Analyze Emotional State</span>
-                  </>
-                )}
-              </button>
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  className="btn btn-primary btn-lg"
+                  onClick={handleAnalyze}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <span className="spinner" style={{ width: '16px', height: '16px' }} />
+                      <span>Evaluating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Analyze Check-In</span>
+                      <ArrowRight size={16} />
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           )}
 
-          {/* VOICE MODE */}
           {inputMode === 'voice' && (
-            <div style={{ textAlign: 'center', padding: '20px 0' }}>
+            <div style={{ padding: '16px 0' }}>
               {!audioUrl ? (
-                <div>
+                <div style={{ textAlign: 'center', padding: '16px 0' }}>
                   <div style={{
                     position: 'relative',
-                    width: '120px',
-                    height: '120px',
-                    margin: '0 auto 20px',
+                    width: '108px',
+                    height: '108px',
+                    margin: '0 auto 18px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
@@ -446,10 +410,10 @@ export default function CheckInPage({
                     {isRecording && (
                       <div style={{
                         position: 'absolute',
-                        inset: '-12px',
+                        inset: '-8px',
                         borderRadius: '50%',
-                        border: '2px solid var(--cyan-accent)',
-                        animation: 'pulseGlow 1.5s ease-in-out infinite'
+                        border: '2px solid #EF4444',
+                        animation: 'pulseGlow 1.4s ease-in-out infinite'
                       }} />
                     )}
 
@@ -457,49 +421,61 @@ export default function CheckInPage({
                       type="button"
                       onClick={isRecording ? handleStopRecording : handleStartRecording}
                       style={{
-                        width: '90px',
-                        height: '90px',
+                        width: '82px',
+                        height: '82px',
                         borderRadius: '50%',
-                        background: isRecording ? '#EF4444' : 'linear-gradient(135deg, var(--primary-blue), var(--cyan-accent))',
+                        background: isRecording ? '#EF4444' : 'var(--primary-blue)',
                         color: '#FFFFFF',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        boxShadow: isRecording ? '0 0 25px rgba(239, 68, 68, 0.5)' : '0 4px 20px var(--cyan-glow)',
-                        transition: 'all 0.25s ease'
+                        boxShadow: isRecording ? '0 0 20px rgba(239, 68, 68, 0.4)' : 'var(--shadow-md)',
+                        transition: 'all 0.2s ease'
                       }}
-                      title={isRecording ? "Tap to stop recording" : "Tap to start speaking"}
+                      title={isRecording ? 'Stop recording' : 'Start voice capture'}
                     >
-                      {isRecording ? <MicOff size={36} /> : <Mic size={36} />}
+                      {isRecording ? <MicOff size={30} /> : <Mic size={30} />}
                     </button>
                   </div>
 
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '6px' }}>
-                    {isRecording ? "Listening to your thoughts..." : "Tap microphone to speak"}
+                  <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: '6px' }}>
+                    {isRecording ? 'Recording active' : 'Record Voice Check-In'}
                   </h3>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                  <p className="tabular-nums" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
                     {isRecording
-                      ? `Recording duration: ${recordingSeconds}s. Tap again when finished.`
-                      : "Describe your day and current emotions. We'll transcribe and evaluate affective valence."}
+                      ? `Duration: ${recordingSeconds}s — click to stop`
+                      : 'Speak freely about your day. Audio stays on your device.'}
                   </p>
 
+                  {isRecording && voiceTranscript && (
+                    <div style={{
+                      maxWidth: '520px',
+                      margin: '0 auto 16px',
+                      background: 'var(--bg-input)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '10px 14px',
+                      fontSize: '0.84rem',
+                      color: 'var(--text-secondary)',
+                      textAlign: 'left'
+                    }}>
+                      {voiceTranscript}
+                    </div>
+                  )}
+
                   {isRecording && (
-                    <button
-                      className="btn btn-danger btn-sm"
-                      onClick={handleStopRecording}
-                    >
-                      Done Speaking
+                    <button className="btn btn-danger btn-sm" onClick={handleStopRecording}>
+                      Stop Recording
                     </button>
                   )}
                 </div>
               ) : (
-                /* Recording Completed Preview */
-                <div style={{ maxWidth: '520px', margin: '0 auto', textAlign: 'left' }}>
+                <div style={{ maxWidth: '560px', margin: '0 auto' }}>
                   <div style={{
                     background: 'var(--bg-input)',
                     border: '1px solid var(--border-color)',
                     borderRadius: 'var(--radius-md)',
-                    padding: '16px 20px',
+                    padding: '14px 16px',
                     marginBottom: '16px',
                     display: 'flex',
                     alignItems: 'center',
@@ -509,14 +485,15 @@ export default function CheckInPage({
                       <button
                         className="btn btn-secondary btn-sm"
                         onClick={handleTogglePlayAudio}
-                        style={{ width: '38px', height: '38px', borderRadius: '50%', padding: 0 }}
+                        style={{ width: '36px', height: '36px', borderRadius: '50%', padding: 0 }}
+                        aria-label={isPlayingAudio ? 'Pause playback' : 'Play recording'}
                       >
-                        {isPlayingAudio ? <Pause size={16} /> : <Play size={16} />}
+                        {isPlayingAudio ? <Pause size={15} /> : <Play size={15} />}
                       </button>
                       <div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>Audio Reflection</div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                          Duration: {recordingSeconds}s
+                        <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>Recorded Audio</div>
+                        <div className="tabular-nums" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                          {recordingSeconds}s
                         </div>
                       </div>
                     </div>
@@ -524,208 +501,132 @@ export default function CheckInPage({
                     <button
                       onClick={handleDeleteRecording}
                       style={{ color: '#EF4444', padding: '6px', borderRadius: '6px' }}
-                      title="Discard and re-record"
+                      title="Discard recording"
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={16} />
                     </button>
                   </div>
 
-                  {/* Transcript Preview */}
-                  {voiceTranscript && (
-                    <div style={{
-                      background: 'rgba(6, 15, 30, 0.65)',
-                      border: '1px dashed var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                      padding: '14px 16px',
-                      marginBottom: '20px',
-                      fontSize: '0.875rem',
-                      color: 'var(--text-secondary)',
-                      lineHeight: 1.55
-                    }}>
-                      <strong style={{ color: 'var(--cyan-accent)', display: 'block', fontSize: '0.72rem', textTransform: 'uppercase', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>
-                        Speech Transcript
-                      </strong>
-                      "{voiceTranscript}"
-                    </div>
-                  )}
+                  <div className="form-group">
+                    <label className="form-label">
+                      {speechSupported ? 'Transcript (editable before analysis)' : 'Transcript summary (speech recognition unavailable in browser)'}
+                    </label>
+                    <textarea
+                      className="form-textarea"
+                      rows={4}
+                      value={voiceTranscript}
+                      onChange={e => setVoiceTranscript(e.target.value)}
+                      placeholder="Review or type what you shared in your voice note..."
+                    />
+                  </div>
 
                   <button
-                    className="btn btn-accent btn-lg"
+                    className="btn btn-primary btn-lg"
                     style={{ width: '100%' }}
                     onClick={handleAnalyze}
                     disabled={loading}
                   >
-                    {loading ? (
-                      <>
-                        <span className="spinner" style={{ width: '18px', height: '18px' }} />
-                        <span>Executing Affective NLP Pipeline...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={18} />
-                        <span>Analyze Voice Mood</span>
-                      </>
-                    )}
+                    {loading ? 'Evaluating...' : 'Analyze Voice Check-In'}
                   </button>
                 </div>
               )}
             </div>
           )}
-
-          {/* Live Step-by-Step Pipeline Execution Stepper while Loading */}
-          {loading && (
-            <div style={{
-              background: 'rgba(6, 15, 30, 0.85)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
-              borderRadius: 'var(--radius-md)',
-              padding: '20px',
-              marginTop: '22px',
-              textAlign: 'center'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '14px' }}>
-                <span className="spinner" style={{ width: '18px', height: '18px' }} />
-                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--cyan-accent)', fontFamily: 'var(--font-mono)' }}>
-                  NLP Emotion Pipeline In Progress...
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '440px', margin: '0 auto', textAlign: 'left', fontSize: '0.8rem' }}>
-                {[
-                  { step: 1, title: '1. Ingesting raw reflection & measuring token length' },
-                  { step: 2, title: '2. Text Preprocessing: lowercasing & negation window scan' },
-                  { step: 3, title: '3. Affective Lexicon matching across 7 discrete states' },
-                  { step: 4, title: '4. Softmax probability & confidence calculation' },
-                  { step: 5, title: '5. Generating Explainable AI rationale & coping suggestions' }
-                ].map((st) => {
-                  const isDone = analysisStage > st.step;
-                  const isActive = analysisStage === st.step;
-                  return (
-                    <div
-                      key={st.step}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        color: isDone ? '#34D399' : (isActive ? 'var(--cyan-accent)' : 'var(--text-muted)'),
-                        fontFamily: 'var(--font-mono)',
-                        transition: 'color 0.2s ease'
-                      }}
-                    >
-                      <span style={{ fontSize: '0.85rem' }}>
-                        {isDone ? '✓' : (isActive ? '▶' : '○')}
-                      </span>
-                      <span style={{ fontWeight: isActive ? 700 : 400 }}>{st.title}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
       ) : (
-        /* PROFESSIONAL EMOTION ANALYSIS RESULTS DASHBOARD */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-          {/* Prominent Mandatory AI Disclaimer Banner */}
-          <div style={{
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.28)',
-            borderRadius: 'var(--radius-md)',
-            padding: '14px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px'
-          }}>
-            <ShieldCheck size={22} style={{ color: 'var(--cyan-accent)', flexShrink: 0 }} />
-            <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-              <strong style={{ color: 'var(--cyan-accent)' }}>AI-BASED ESTIMATE • NOT A MEDICAL DIAGNOSIS:</strong> MindSense is an affective computing self-awareness tool. It estimates emotional tone using rule-assisted lexicon scoring and Softmax normalization. It is not intended as a medical, clinical, or psychiatric assessment.
-            </span>
-          </div>
-
-          {/* Primary Emotion & Confidence Dashboard Card */}
-          <div className="glass-card" style={{
-            padding: '28px 30px',
-            border: `1.5px solid var(--emo-${analysisResult.emotion})`,
-            boxShadow: `0 10px 36px -6px var(--emo-${analysisResult.emotion}-bg)`
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--cyan-accent)', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: 'var(--font-mono)' }}>
-                Affective Evaluation • Snapshot
-              </span>
-              <span className={`badge badge-${analysisResult.emotion}`}>
-                {analysisResult.emotion}
-              </span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Primary Result Card */}
+          <div className="glass-card peak-celebrate" style={{ padding: '26px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+              <span className="section-eyebrow">Evaluation Result</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {savedSuccess && (
+                  <span className="follow-through-ring" style={{
+                    fontSize: '0.75rem',
+                    color: 'var(--emo-happy)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    fontWeight: 600,
+                    borderRadius: '6px',
+                    padding: '2px 6px'
+                  }}>
+                    <CheckCircle2 size={14} /> Saved to history
+                  </span>
+                )}
+                <span className={`badge badge-${analysisResult.emotion}`}>
+                  {analysisResult.emotion}
+                </span>
+              </div>
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '14px', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '2.5rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '-0.025em', color: 'var(--text-primary)' }}>
+              <h2 style={{ fontSize: '2.1rem', fontWeight: 800, textTransform: 'capitalize', letterSpacing: '-0.025em', color: 'var(--text-primary)' }}>
                 {analysisResult.emotion}
               </h2>
-              <span style={{
-                fontSize: '0.95rem',
-                fontWeight: 700,
-                color: `var(--emo-${analysisResult.emotion})`,
-                background: `var(--emo-${analysisResult.emotion}-bg)`,
-                border: `1px solid var(--emo-${analysisResult.emotion})33`,
-                padding: '4px 14px',
+              <span className="tabular-nums" style={{
+                fontSize: '0.88rem',
+                fontWeight: 600,
+                color: 'var(--cyan-accent)',
+                background: 'var(--cyan-soft)',
+                border: '1px solid var(--border-subtle)',
+                padding: '4px 12px',
                 borderRadius: '6px',
                 fontFamily: 'var(--font-mono)'
               }}>
-                Confidence: {Math.round(analysisResult.confidence * 100)}%
+                {Math.round(analysisResult.confidence * 100)}% confidence
               </span>
             </div>
 
-            {/* Explainable AI (XAI) Rationale */}
             <div style={{
               background: 'var(--bg-input)',
               border: '1px solid var(--border-color)',
               borderLeft: `3px solid var(--emo-${analysisResult.emotion})`,
               borderRadius: 'var(--radius-md)',
-              padding: '16px 18px',
-              marginBottom: '20px'
+              padding: '16px',
+              marginBottom: '22px'
             }}>
-              <h4 style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--cyan-accent)', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--font-mono)' }}>
-                Plain-Language Explanation (XAI):
+              <h4 style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--font-mono)' }}>
+                Rationale
               </h4>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                "{analysisResult.explanation}"
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.55 }}>
+                {analysisResult.explanation}
               </p>
               {analysisResult.detectedKeywords && analysisResult.detectedKeywords.length > 0 && (
                 <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Contributing semantic tokens:</span>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Detected markers:</span>
                   {analysisResult.detectedKeywords.map((kw, i) => (
                     <span
                       key={i}
                       style={{
-                        fontSize: '0.75rem',
-                        background: 'rgba(56, 189, 248, 0.08)',
-                        border: '1px solid rgba(56, 189, 248, 0.22)',
+                        fontSize: '0.74rem',
+                        background: 'var(--cyan-soft)',
+                        border: '1px solid var(--border-subtle)',
                         color: 'var(--cyan-accent)',
                         padding: '2px 8px',
                         borderRadius: '4px',
                         fontFamily: 'var(--font-mono)'
                       }}
                     >
-                      "{kw}"
+                      {kw}
                     </span>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Emotion Probability Distribution Chart */}
             <div style={{ marginBottom: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
-                  Emotion Probability Distribution
+                <h4 style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
+                  Emotion Distribution
                 </h4>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>
-                  7-Class Probability Density
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                  7 categories
                 </span>
               </div>
               <EmotionDistributionChart probabilities={analysisResult.probabilities} />
             </div>
 
-            {/* Action Bar */}
             <div style={{
               borderTop: '1px solid var(--border-color)',
               paddingTop: '16px',
@@ -735,54 +636,40 @@ export default function CheckInPage({
               alignItems: 'center',
               justifyContent: 'space-between'
             }}>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <button
-                  className="btn btn-primary btn-sm"
-                  onClick={handleSaveCheckIn}
-                  disabled={savedSuccess}
-                >
-                  <BookmarkCheck size={15} />
-                  <span>{savedSuccess ? 'Saved in History' : 'Save to Mood History'}</span>
-                </button>
-
-                <button
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleResetCheckIn}
-                >
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                {!savedSuccess && (
+                  <button className="btn btn-primary btn-sm" onClick={handleSaveCheckIn}>
+                    Save to History
+                  </button>
+                )}
+                <button className="btn btn-secondary btn-sm" onClick={handleResetCheckIn}>
                   <RefreshCw size={14} />
-                  <span>Check In Again</span>
+                  <span>New Check-In</span>
+                </button>
+                <button className="btn btn-outline btn-sm" onClick={() => onNavigate('history')}>
+                  View History
                 </button>
               </div>
 
-              <button
-                className="btn btn-outline btn-sm"
-                onClick={() => onNavigate('dashboard')}
-              >
-                Go to Dashboard <ArrowRight size={14} />
+              <button className="btn btn-outline btn-sm" onClick={() => onNavigate('dashboard')}>
+                Overview <ArrowRight size={14} />
               </button>
             </div>
           </div>
 
-          {/* Interactive 6-Stage Pipeline Inspector Card */}
-          <AnalysisPipelineViewer
-            result={analysisResult}
-            rawInput={inputMode === 'text' ? text : voiceTranscript}
-            inputMode={inputMode}
-          />
-
-          {/* Personalized Suggestions (Section 10) */}
+          {/* Tailored Recommendations */}
           <div className="glass-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
-              <HeartPulse size={22} style={{ color: 'var(--cyan-accent)' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <HeartPulse size={18} style={{ color: 'var(--cyan-accent)' }} />
               <div>
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Personalized Well-Being Suggestions</h3>
-                <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
-                  Practical, non-medical steps tailored to your current emotional state.
+                <h3 style={{ fontSize: '1.08rem', fontWeight: 700 }}>Recommended Actions</h3>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Practical next steps matched to your check-in.
                 </p>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+            <div className="grid-3 stagger-children">
               {(analysisResult.suggestions || []).map((sug, i) => (
                 <div
                   key={i}
@@ -790,67 +677,52 @@ export default function CheckInPage({
                     background: 'var(--bg-input)',
                     border: '1px solid var(--border-color)',
                     borderRadius: 'var(--radius-md)',
-                    padding: '18px',
+                    padding: '16px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between'
                   }}
                 >
                   <div>
-                    <span style={{
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      color: 'var(--cyan-accent)',
-                      display: 'block',
-                      marginBottom: '6px'
-                    }}>
+                    <span className="section-eyebrow" style={{ display: 'block', marginBottom: '6px' }}>
                       {sug.category}
                     </span>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-primary)' }}>
+                    <h4 style={{ fontSize: '0.96rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-primary)' }}>
                       {sug.title}
                     </h4>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       {sug.description}
                     </p>
                   </div>
 
-                  <div style={{ marginTop: '14px' }}>
-                    {sug.actionType === 'breathing' && (
-                      <button
-                        className="btn btn-outline btn-sm"
-                        onClick={() => onNavigate('wellbeing')}
-                      >
-                        Try Breathing Circle <ArrowRight size={13} />
-                      </button>
-                    )}
-                    {sug.actionType === 'journal' && (
-                      <button
-                        className="btn btn-outline btn-sm"
-                        onClick={() => onNavigate('journal')}
-                      >
-                        Write in Journal <ArrowRight size={13} />
-                      </button>
-                    )}
-                    {sug.actionType === 'break' && (
-                      <button
-                        className="btn btn-outline btn-sm"
-                        onClick={() => onNavigate('wellbeing')}
-                      >
-                        Start Screen Break <ArrowRight size={13} />
-                      </button>
-                    )}
-                  </div>
+                  {(sug.actionType === 'breathing' || sug.actionType === 'journal' || sug.actionType === 'break') && (
+                    <div style={{ marginTop: '14px' }}>
+                      {sug.actionType === 'breathing' && (
+                        <button className="btn btn-outline btn-sm" onClick={() => onNavigate('wellbeing')}>
+                          Open Breathing Pacer <ArrowRight size={13} />
+                        </button>
+                      )}
+                      {sug.actionType === 'journal' && (
+                        <button className="btn btn-outline btn-sm" onClick={() => onNavigate('journal')}>
+                          Open Journal <ArrowRight size={13} />
+                        </button>
+                      )}
+                      {sug.actionType === 'break' && (
+                        <button className="btn btn-outline btn-sm" onClick={() => onNavigate('wellbeing')}>
+                          Start Screen Break <ArrowRight size={13} />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Medical Disclaimer Banner */}
           <div className="disclaimer-banner">
-            <Info size={18} style={{ color: 'var(--cyan-accent)', flexShrink: 0 }} />
+            <Info size={16} style={{ color: 'var(--primary-blue)', flexShrink: 0 }} />
             <span>
-              <strong>Medical Disclaimer:</strong> MindSense is an educational and self-awareness tool. It is not a medical diagnostic system and should not replace professional mental health care.
+              <strong>Non-clinical estimate:</strong> This evaluation uses rule-based lexical analysis for self-reflection and does not replace professional medical advice.
             </span>
           </div>
         </div>

@@ -20,7 +20,7 @@ const EMOTION_COLORS = {
   anxious: 'var(--emo-anxious)'
 };
 
-export default function MoodTrendChart({ checkins = [], height = 220 }) {
+export default React.memo(function MoodTrendChart({ checkins = [], height = 220 }) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
   if (!checkins || checkins.length === 0) {
@@ -247,4 +247,4 @@ export default function MoodTrendChart({ checkins = [], height = 220 }) {
       )}
     </div>
   );
-}
+});

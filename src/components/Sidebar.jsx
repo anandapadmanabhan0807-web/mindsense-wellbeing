@@ -1,288 +1,213 @@
 import React from 'react';
 import {
-  LayoutDashboard,
-  SmilePlus,
-  CalendarCheck,
-  Dumbbell,
-  HeartPulse,
-  BookOpen,
-  History,
-  LineChart,
-  Gamepad2,
-  Sparkles,
-  Award,
-  Settings,
-  HelpCircle,
-  LogOut,
-  Moon,
-  Sun
+  LayoutDashboard, SmilePlus, CalendarCheck, Dumbbell,
+  HeartPulse, BookOpen, History, LineChart, Activity,
+  Settings, ShieldCheck, LogOut
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 
-export default function Sidebar({
-  activePage,
-  onNavigate,
-  user,
-  onLogout,
-  onOpenHelp,
-  theme,
-  onToggleTheme
-}) {
-  const navSections = [
-    {
-      title: 'CORE',
-      items: [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'checkin', label: 'Mood Check-In', icon: SmilePlus },
-        { id: 'myday', label: 'My Day', icon: CalendarCheck }
-      ]
-    },
-    {
-      title: 'WELL-BEING & TRAINING',
-      items: [
-        { id: 'training', label: 'Training', icon: Dumbbell },
-        { id: 'wellbeing', label: 'Well-being Tools', icon: HeartPulse },
-        { id: 'journal', label: 'Journal & Diary', icon: BookOpen },
-        { id: 'history', label: 'Mood History', icon: History },
-        { id: 'insights', label: 'Insights & Trends', icon: LineChart }
-      ]
-    },
-    {
-      title: 'DISCOVER & PROGRESS',
-      items: [
-        { id: 'games', label: 'Mental Break', icon: Gamepad2 },
-        { id: 'quiz', label: 'Daily Quiz', icon: Sparkles },
-        { id: 'achievements', label: 'Achievements & XP', icon: Award }
-      ]
-    },
-    {
-      title: 'PREFERENCES',
-      items: [
-        { id: 'settings', label: 'Settings', icon: Settings }
-      ]
-    }
-  ];
+const NAV_SECTIONS = [
+  {
+    title: 'Workspace',
+    items: [
+      { id: 'dashboard', label: 'Overview',      icon: LayoutDashboard },
+      { id: 'checkin',   label: 'Mood Check-In', icon: SmilePlus },
+      { id: 'myday',     label: 'Daily Plan',    icon: CalendarCheck }
+    ]
+  },
+  {
+    title: 'Analytics & Care',
+    items: [
+      { id: 'history',   label: 'Mood History',      icon: History },
+      { id: 'insights',  label: 'Insights',           icon: LineChart },
+      { id: 'wellbeing', label: 'Well-Being Tools',   icon: HeartPulse },
+      { id: 'journal',   label: 'Journal',            icon: BookOpen },
+      { id: 'quiz',      label: 'Readiness Pulse',    icon: Activity },
+      { id: 'training',  label: 'Activity Training',  icon: Dumbbell }
+    ]
+  },
+  {
+    title: 'Account',
+    items: [
+      { id: 'settings', label: 'Settings',     icon: Settings },
+      { id: 'privacy',  label: 'Privacy & Data', icon: ShieldCheck }
+    ]
+  }
+];
 
+export default function Sidebar({ activePage, onNavigate, user, onLogout }) {
   return (
     <aside
+      className="desktop-sidebar"
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        bottom: 0,
+        top: 0, left: 0, bottom: 0,
         width: 'var(--sidebar-width)',
         background: 'var(--bg-surface)',
         borderRight: '1px solid var(--border-color)',
         display: 'none',
         flexDirection: 'column',
         zIndex: 90,
-        padding: '20px 14px'
+        padding: '0 10px 16px'
       }}
-      className="desktop-sidebar"
     >
-      <style>{`
-        @media (min-width: 900px) {
-          .desktop-sidebar { display: flex !important; }
-        }
-      `}</style>
-
-      {/* Brand Header */}
-      <div style={{ padding: '0 6px 14px' }}>
-        <div
-          style={{ cursor: 'pointer' }}
-          onClick={() => onNavigate('dashboard')}
-        >
-          <Logo size={30} />
+      {/* Brand */}
+      <div style={{
+        height: 'var(--header-height)',
+        display: 'flex',
+        alignItems: 'center',
+        padding: '0 10px',
+        borderBottom: '1px solid var(--border-color)',
+        marginBottom: '10px',
+        flexShrink: 0
+      }}>
+        <div style={{ cursor: 'pointer' }} onClick={() => onNavigate('dashboard')}>
+          <Logo size={28} />
         </div>
       </div>
 
-      {/* Grouped Nav Links */}
-      <nav style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '14px',
-        flex: 1,
-        overflowY: 'auto',
-        paddingRight: '4px',
-        scrollbarWidth: 'thin'
-      }}>
-        {navSections.map(section => (
-          <div key={section.title} style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+      {/* Nav sections */}
+      <nav style={{ display: 'flex', flexDirection: 'column', gap: '20px', flex: 1, overflowY: 'auto', paddingBottom: '8px' }}>
+        {NAV_SECTIONS.map(section => (
+          <div key={section.title}>
+            {/* Section label */}
             <div style={{
-              fontSize: '0.66rem',
+              fontSize: '0.63rem',
               fontWeight: 700,
-              letterSpacing: '0.08em',
-              color: 'var(--text-muted)',
-              padding: '4px 10px',
+              letterSpacing: '0.09em',
+              color: 'var(--text-dim)',
+              padding: '0 10px 6px',
               textTransform: 'uppercase',
               fontFamily: 'var(--font-mono)'
             }}>
               {section.title}
             </div>
 
-            {section.items.map(item => {
-              const Icon = item.icon;
-              const isActive = activePage === item.id;
+            {/* Nav items */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+              {section.items.map(item => {
+                const Icon = item.icon;
+                const isActive = activePage === item.id;
 
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => onNavigate(item.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '8px 10px',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: '0.84rem',
-                    fontWeight: isActive ? 600 : 500,
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    background: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
-                    border: '1px solid',
-                    borderColor: isActive ? 'var(--border-subtle)' : 'transparent',
-                    textAlign: 'left',
-                    transition: 'all 0.15s ease',
-                    position: 'relative',
-                    cursor: 'pointer'
-                  }}
-                  onMouseEnter={e => {
-                    if (!isActive) {
-                      e.currentTarget.style.color = 'var(--text-primary)';
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-                    }
-                  }}
-                  onMouseLeave={e => {
-                    if (!isActive) {
-                      e.currentTarget.style.color = 'var(--text-secondary)';
-                      e.currentTarget.style.background = 'transparent';
-                    }
-                  }}
-                >
-                  {isActive && (
-                    <span style={{
-                      position: 'absolute',
-                      left: 0,
-                      top: '5px',
-                      bottom: '5px',
-                      width: '3px',
-                      borderRadius: '0 4px 4px 0',
-                      background: 'var(--cyan-accent)'
-                    }} />
-                  )}
-                  <Icon
-                    size={16}
+                return (
+                  <button
+                    key={item.id}
+                    className="nav-item"
+                    onClick={() => onNavigate(item.id)}
                     style={{
-                      color: isActive ? 'var(--cyan-accent)' : 'inherit',
-                      transition: 'color 0.15s',
-                      flexShrink: 0
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      padding: '8px 10px',
+                      borderRadius: 'var(--radius-sm)',
+                      fontSize: '0.845rem',
+                      fontWeight: isActive ? 650 : 500,
+                      color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      background: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
+                      border: `1px solid ${isActive ? 'var(--border-color)' : 'transparent'}`,
+                      textAlign: 'left',
+                      transition: 'background var(--t-instant), color var(--t-instant)',
+                      position: 'relative',
+                      cursor: 'pointer',
+                      width: '100%'
                     }}
-                  />
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
-                </button>
-              );
-            })}
+                    onMouseEnter={e => {
+                      if (!isActive) {
+                        e.currentTarget.style.color = 'var(--text-primary)';
+                        e.currentTarget.style.background = 'var(--bg-subtle)';
+                      }
+                    }}
+                    onMouseLeave={e => {
+                      if (!isActive) {
+                        e.currentTarget.style.color = 'var(--text-secondary)';
+                        e.currentTarget.style.background = 'transparent';
+                      }
+                    }}
+                  >
+                    {/* Active indicator bar */}
+                    {isActive && (
+                      <span style={{
+                        position: 'absolute',
+                        left: 0,
+                        top: '8px',
+                        bottom: '8px',
+                        width: '3px',
+                        borderRadius: '0 3px 3px 0',
+                        background: 'var(--primary)'
+                      }} />
+                    )}
+
+                    <Icon
+                      size={15}
+                      style={{
+                        color: isActive ? 'var(--accent)' : 'currentColor',
+                        flexShrink: 0,
+                        opacity: isActive ? 1 : 0.75
+                      }}
+                    />
+                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         ))}
       </nav>
 
-      {/* Bottom Actions */}
-      <div style={{
-        borderTop: '1px solid var(--border-color)',
-        paddingTop: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px'
-      }}>
-        {/* Theme Toggle */}
-        <button
-          onClick={onToggleTheme}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '9px 12px',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--bg-input)',
-            border: '1px solid var(--border-color)',
-            fontSize: '0.85rem',
-            color: 'var(--text-secondary)'
-          }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {theme === 'dark' ? <Moon size={16} /> : <Sun size={16} />}
-            <span>{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
-          </span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--cyan-accent)' }}>Switch</span>
-        </button>
-
-        {/* Need Help Button */}
-        <button
-          onClick={onOpenHelp}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            padding: '10px 14px',
-            borderRadius: 'var(--radius-md)',
-            fontSize: '0.875rem',
-            color: '#F97316',
-            background: 'rgba(249, 115, 22, 0.1)',
-            border: '1px solid rgba(249, 115, 22, 0.25)',
-            textAlign: 'left',
-            fontWeight: 600
-          }}
-        >
-          <HelpCircle size={18} />
-          <span>Need Help?</span>
-        </button>
-
-        {/* User Card & Logout */}
+      {/* User card */}
+      <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '12px', flexShrink: 0 }}>
         <div style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '10px 12px',
+          padding: '9px 10px',
           background: 'var(--bg-input)',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--border-color)'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden', flex: 1 }}>
+            {/* Avatar */}
             <div style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--primary-blue), var(--cyan-accent))',
-              color: '#FFFFFF',
+              width: '30px',
+              height: '30px',
+              borderRadius: '8px',
+              background: user?.isGuest
+                ? 'var(--warning-soft)'
+                : 'var(--primary)',
+              border: `1px solid ${user?.isGuest ? 'rgba(245,158,11,0.3)' : 'transparent'}`,
+              color: user?.isGuest ? 'var(--warning)' : '#fff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 700,
-              fontSize: '0.85rem',
-              flexShrink: 0
+              fontSize: '0.78rem',
+              flexShrink: 0,
+              letterSpacing: '-0.01em'
             }}>
               {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
             </div>
+
             <div style={{ overflow: 'hidden' }}>
-              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                {user?.name || 'Guest User'}
+              <div style={{ fontSize: '0.82rem', fontWeight: 650, color: 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                {user?.name || 'User'}
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                {user?.isGuest ? 'Guest Session' : user?.email || 'Logged In'}
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', marginTop: '1px' }}>
+                {user?.isGuest ? 'Guest Session' : (user?.email || 'Active Session')}
               </div>
             </div>
           </div>
 
           <button
             onClick={onLogout}
-            style={{
-              color: 'var(--text-muted)',
-              padding: '6px',
-              borderRadius: '6px',
-              transition: 'color 0.2s'
-            }}
-            title="Log Out"
+            style={{ color: 'var(--text-muted)', padding: '5px', borderRadius: '6px', flexShrink: 0 }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'var(--danger-soft)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'transparent'; }}
+            title="Sign Out"
+            aria-label="Sign Out"
           >
-            <LogOut size={16} />
+            <LogOut size={14} />
           </button>
         </div>
       </div>

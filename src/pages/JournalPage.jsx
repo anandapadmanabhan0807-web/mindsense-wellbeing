@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Plus,
   Trash2,
@@ -9,28 +9,33 @@ import {
   X,
   FileText
 } from 'lucide-react';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import { CardListSkeleton } from '../components/SkeletonLoader.jsx';
 import { api } from '../api/client.js';
 import { sounds } from '../services/soundEffects.js';
 
-const AVAILABLE_TAGS = ['Work', 'Rest', 'Gratitude', 'Health', 'Personal', 'Reflection', 'Family', 'Creativity'];
+const AVAILABLE_TAGS = ['Work', 'Rest', 'Gratitude', 'Health', 'Personal', 'Reflection', 'Family', 'Focus'];
 
 const REFLECTION_PROMPTS = [
-  'What brought a sense of relief or quiet accomplishment today?',
-  'What is an unresolved thought I can give myself permission to put down tonight?',
-  'Where in my body am I holding physical tension, and what would help soften it?',
-  'What is one conversation or moment from today that I feel grateful for?',
-  'What is something that felt difficult today, and how did I navigate it?'
+  'What brought a sense of relief or steady progress today?',
+  'What unresolved concern can I set down for tonight?',
+  'Where am I holding physical tension, and what would ease it?'
 ];
 
-export default function JournalPage({ _user }) {
+export default function JournalPage() {
   const [journals, setJournals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 200);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
   const [selectedMoodFilter, setSelectedMoodFilter] = useState('all');
   const [selectedTagFilter, setSelectedTagFilter] = useState('all');
   const [selectedDateFilter, setSelectedDateFilter] = useState('');
 
-  // Form State for Create / Edit
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
@@ -39,6 +44,8 @@ export default function JournalPage({ _user }) {
   const [tags, setTags] = useState([]);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
 
   const moodOptions = ['happy', 'calm', 'neutral', 'sad', 'stressed', 'angry', 'anxious'];
 
@@ -95,7 +102,7 @@ export default function JournalPage({ _user }) {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!content.trim()) {
-      setFormError('Please enter your thoughts before saving.');
+      setFormError('Please enter your reflection before saving.');
       return;
     }
 
@@ -112,107 +119,93 @@ export default function JournalPage({ _user }) {
       } else {
         const res = await api.saveJournal({ title, content, mood, tags });
         if (res.journal) {
-          sounds.playLevelUp();
+          sounds.playSuccess();
           setJournals(prev => [res.journal, ...prev]);
         }
       }
       setIsFormOpen(false);
     } catch (err) {
-      setFormError(err.message || 'Unable to persist journal entry.');
+      setFormError(err.message || 'Unable to save journal entry.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to permanently erase this diary reflection?')) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTargetId) return;
     sounds.playClick();
     try {
-      await api.deleteJournal(id);
-      setJournals(prev => prev.filter(j => j.id !== id));
+      await api.deleteJournal(deleteTargetId);
+      setJournals(prev => prev.filter(j => j.id !== deleteTargetId));
     } catch (err) {
       console.error(err);
+    } finally {
+      setDeleteTargetId(null);
     }
   };
 
-  // Filter journals
-  const filteredJournals = journals.filter(entry => {
-    const matchesSearch =
-      (entry.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (entry.content || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (entry.tags || []).some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+  const filteredJournals = useMemo(() => {
+    const q = debouncedSearch.toLowerCase();
+    return journals.filter(entry => {
+      const matchesSearch =
+        !q ||
+        (entry.title || '').toLowerCase().includes(q) ||
+        (entry.content || '').toLowerCase().includes(q) ||
+        (entry.tags || []).some(t => t.toLowerCase().includes(q));
 
-    const matchesMood = selectedMoodFilter === 'all' || entry.mood === selectedMoodFilter;
-    const matchesTag = selectedTagFilter === 'all' || (entry.tags || []).includes(selectedTagFilter);
-    const matchesDate = !selectedDateFilter || (entry.createdAt && entry.createdAt.startsWith(selectedDateFilter));
+      const matchesMood = selectedMoodFilter === 'all' || entry.mood === selectedMoodFilter;
+      const matchesTag = selectedTagFilter === 'all' || (entry.tags || []).includes(selectedTagFilter);
+      const matchesDate = !selectedDateFilter || (entry.createdAt && entry.createdAt.startsWith(selectedDateFilter));
 
-    return matchesSearch && matchesMood && matchesTag && matchesDate;
-  });
+      return matchesSearch && matchesMood && matchesTag && matchesDate;
+    });
+  }, [journals, debouncedSearch, selectedMoodFilter, selectedTagFilter, selectedDateFilter]);
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '32px 24px 80px' }}>
+    <div className="content-wrapper">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' }}>
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--cyan-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>
-              Private Reflection Sanctuary
+            <span className="section-eyebrow">Private Workspace</span>
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '0.7rem',
+              color: 'var(--text-muted)',
+              fontFamily: 'var(--font-mono)'
+            }}>
+              <Lock size={11} /> Local storage only
             </span>
           </div>
-          <h1 style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Personal Diary &amp; Journal
-          </h1>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            Capture your daily thoughts, tag reflections, and unpack everyday stressors in complete privacy.
+          <h1 className="page-title">Private Journal</h1>
+          <p className="page-subtitle">
+            Record reflections, organize with tags, and filter entries across your personal log.
           </p>
         </div>
 
-        <button
-          className="btn btn-primary"
-          onClick={handleOpenCreate}
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-        >
-          <Plus size={16} /> New Reflection
+        <button className="btn btn-primary btn-sm" onClick={handleOpenCreate}>
+          <Plus size={15} /> New Entry
         </button>
       </div>
 
-      {/* Privacy Stance Banner */}
-      <div style={{
-        background: 'rgba(47, 128, 237, 0.08)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '12px',
-        padding: '12px 18px',
-        marginBottom: '26px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        fontSize: '0.825rem',
-        color: 'var(--text-secondary)'
-      }}>
-        <Lock size={16} style={{ color: 'var(--cyan-accent)', flexShrink: 0 }} />
-        <span>
-          <strong>Encrypted &amp; Isolated:</strong> Your journal content is completely private to your session. It is never processed for advertisements or exposed to external entities.
-        </span>
-      </div>
-
-      {/* Filter Toolbar (Search, Mood, Tag, Calendar) */}
-      <div className="glass-card" style={{ padding: '16px 20px', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-          {/* Search */}
+      {/* Filter Toolbar */}
+      <div className="glass-card" style={{ padding: '14px 18px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
           <div style={{ flex: '1 1 200px', position: 'relative' }}>
-            <Search size={15} style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--text-muted)' }} />
+            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
             <input
               type="text"
               className="form-input"
-              placeholder="Search reflections or #tags..."
+              placeholder="Search entries or tags..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              style={{ paddingLeft: '36px', fontSize: '0.85rem' }}
+              style={{ paddingLeft: '36px', fontSize: '0.84rem' }}
             />
           </div>
 
-          {/* Date Filter */}
-          <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: '10px', padding: '6px 12px', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '8px 12px', gap: '8px' }}>
             <Calendar size={14} style={{ color: 'var(--text-muted)' }} />
             <input
               type="date"
@@ -222,8 +215,7 @@ export default function JournalPage({ _user }) {
                 background: 'transparent',
                 border: 'none',
                 color: 'var(--text-primary)',
-                fontSize: '0.825rem',
-                fontFamily: 'inherit',
+                fontSize: '0.82rem',
                 outline: 'none',
                 cursor: 'pointer'
               }}
@@ -231,7 +223,7 @@ export default function JournalPage({ _user }) {
             {selectedDateFilter && (
               <button
                 onClick={() => setSelectedDateFilter('')}
-                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
+                style={{ color: 'var(--text-muted)' }}
                 title="Clear date filter"
               >
                 <X size={13} />
@@ -239,12 +231,11 @@ export default function JournalPage({ _user }) {
             )}
           </div>
 
-          {/* Mood Filter */}
           <select
-            className="form-input"
+            className="form-select"
             value={selectedMoodFilter}
             onChange={e => setSelectedMoodFilter(e.target.value)}
-            style={{ width: 'auto', fontSize: '0.85rem' }}
+            style={{ width: 'auto', fontSize: '0.84rem' }}
           >
             <option value="all">All Moods</option>
             {moodOptions.map(m => (
@@ -252,12 +243,11 @@ export default function JournalPage({ _user }) {
             ))}
           </select>
 
-          {/* Tag Filter */}
           <select
-            className="form-input"
+            className="form-select"
             value={selectedTagFilter}
             onChange={e => setSelectedTagFilter(e.target.value)}
-            style={{ width: 'auto', fontSize: '0.85rem' }}
+            style={{ width: 'auto', fontSize: '0.84rem' }}
           >
             <option value="all">All Tags</option>
             {AVAILABLE_TAGS.map(t => (
@@ -269,26 +259,24 @@ export default function JournalPage({ _user }) {
 
       {/* Entries List */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-          Loading your journal entries...
-        </div>
+        <CardListSkeleton count={3} />
       ) : filteredJournals.length === 0 ? (
-        <div className="glass-card" style={{ padding: '48px 24px', textAlign: 'center' }}>
-          <FileText size={32} style={{ color: 'var(--text-muted)', margin: '0 auto 12px' }} />
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-            No journal entries found
+        <div className="glass-card" style={{ padding: '44px 24px', textAlign: 'center' }}>
+          <FileText size={28} style={{ color: 'var(--text-muted)', margin: '0 auto 12px' }} />
+          <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+            No entries found
           </h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '18px' }}>
-            {searchQuery || selectedMoodFilter !== 'all' || selectedDateFilter
-              ? 'Try relaxing your search or filter filters.'
-              : 'Take a brief quiet moment to write your first reflection.'}
+            {searchQuery || selectedMoodFilter !== 'all' || selectedTagFilter !== 'all' || selectedDateFilter
+              ? 'Try clearing or adjusting your active filters.'
+              : 'Create your first private journal entry.'}
           </p>
           <button className="btn btn-primary btn-sm" onClick={handleOpenCreate}>
-            <Plus size={14} /> Write First Reflection
+            <Plus size={14} /> New Entry
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="stagger-children" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {filteredJournals.map(entry => {
             const formattedDate = new Date(entry.createdAt).toLocaleDateString(undefined, {
               weekday: 'short',
@@ -298,30 +286,18 @@ export default function JournalPage({ _user }) {
             });
 
             return (
-              <div
-                key={entry.id}
-                className="glass-card"
-                style={{ padding: '24px', transition: 'transform 0.15s ease' }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+              <div key={entry.id} className="glass-card" style={{ padding: '22px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', marginBottom: '10px' }}>
                   <div>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      {entry.title || 'Untitled Reflection'}
+                    <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {entry.title || 'Untitled Entry'}
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Calendar size={13} /> {formattedDate}
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontFamily: 'var(--font-mono)' }}>
+                        <Calendar size={12} /> {formattedDate}
                       </span>
                       {entry.mood && (
-                        <span style={{
-                          fontSize: '0.72rem',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          background: 'rgba(56, 189, 248, 0.12)',
-                          color: 'var(--cyan-accent)',
-                          textTransform: 'uppercase'
-                        }}>
+                        <span className={`badge badge-${entry.mood}`}>
                           {entry.mood}
                         </span>
                       )}
@@ -333,15 +309,14 @@ export default function JournalPage({ _user }) {
                       className="btn btn-outline btn-sm"
                       onClick={() => handleOpenEdit(entry)}
                       style={{ padding: '5px 10px', fontSize: '0.75rem' }}
-                      title="Edit"
                     >
-                      <Edit3 size={13} /> Edit
+                      <Edit3 size={12} /> Edit
                     </button>
                     <button
                       className="btn btn-outline btn-sm"
-                      onClick={() => handleDelete(entry.id)}
-                      style={{ padding: '5px 10px', fontSize: '0.75rem', color: 'var(--text-muted)' }}
-                      title="Delete"
+                      onClick={() => setDeleteTargetId(entry.id)}
+                      style={{ padding: '5px 9px', fontSize: '0.75rem' }}
+                      aria-label="Delete entry"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -349,7 +324,7 @@ export default function JournalPage({ _user }) {
                 </div>
 
                 <p style={{
-                  fontSize: '0.9rem',
+                  fontSize: '0.88rem',
                   lineHeight: 1.6,
                   color: 'var(--text-secondary)',
                   whiteSpace: 'pre-wrap',
@@ -358,11 +333,10 @@ export default function JournalPage({ _user }) {
                   {entry.content}
                 </p>
 
-                {/* Tags */}
                 {entry.tags && entry.tags.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                     {entry.tags.map(t => (
-                      <span
+                      <button
                         key={t}
                         onClick={() => setSelectedTagFilter(t)}
                         style={{
@@ -371,12 +345,12 @@ export default function JournalPage({ _user }) {
                           border: '1px solid var(--border-color)',
                           color: 'var(--text-muted)',
                           padding: '2px 8px',
-                          borderRadius: '6px',
-                          cursor: 'pointer'
+                          borderRadius: '4px',
+                          fontFamily: 'var(--font-mono)'
                         }}
                       >
                         #{t}
-                      </span>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -386,43 +360,44 @@ export default function JournalPage({ _user }) {
         </div>
       )}
 
-      {/* Create / Edit Modal Form */}
+      {/* Create / Edit Modal */}
       {isFormOpen && (
         <div className="modal-overlay" onClick={() => setIsFormOpen(false)}>
-          <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxWidth: '600px' }}>
+          <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxWidth: '580px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {editingId ? 'Edit Reflection' : 'New Journal Entry'}
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                {editingId ? 'Edit Journal Entry' : 'New Journal Entry'}
               </h3>
               <button
                 onClick={() => setIsFormOpen(false)}
-                style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                style={{ color: 'var(--text-muted)', padding: '4px' }}
+                aria-label="Close"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             {formError && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid #EF4444', borderRadius: '8px', padding: '10px 14px', color: '#EF4444', fontSize: '0.85rem', marginBottom: '16px' }}>
+              <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', color: '#EF4444', fontSize: '0.84rem', marginBottom: '16px' }}>
                 {formError}
               </div>
             )}
 
             <form onSubmit={handleSave}>
               <div className="form-group">
-                <label className="form-label">Theme / Title (Optional)</label>
+                <label className="form-label">Title (Optional)</label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="e.g. Quiet Evening, Morning Clarity, Weekly Reflection"
+                  placeholder="e.g. Weekly Review, Evening Reflection"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Primary Felt Emotion</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <label className="form-label">Mood Context</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {moodOptions.map(m => (
                     <button
                       key={m}
@@ -432,7 +407,7 @@ export default function JournalPage({ _user }) {
                         setMood(m);
                       }}
                       className={`btn btn-sm ${mood === m ? 'btn-primary' : 'btn-outline'}`}
-                      style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                      style={{ padding: '5px 11px', fontSize: '0.76rem' }}
                     >
                       {m.charAt(0).toUpperCase() + m.slice(1)}
                     </button>
@@ -440,10 +415,9 @@ export default function JournalPage({ _user }) {
                 </div>
               </div>
 
-              {/* Tags */}
               <div className="form-group">
                 <label className="form-label">Tags</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {AVAILABLE_TAGS.map(t => (
                     <button
                       key={t}
@@ -452,12 +426,12 @@ export default function JournalPage({ _user }) {
                       style={{
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        fontSize: '0.75rem',
-                        cursor: 'pointer',
+                        fontSize: '0.74rem',
                         border: '1px solid',
-                        background: tags.includes(t) ? 'rgba(77, 212, 216, 0.15)' : 'var(--bg-input)',
+                        background: tags.includes(t) ? 'var(--cyan-soft)' : 'var(--bg-input)',
                         borderColor: tags.includes(t) ? 'var(--cyan-accent)' : 'var(--border-color)',
-                        color: tags.includes(t) ? 'var(--cyan-accent)' : 'var(--text-secondary)'
+                        color: tags.includes(t) ? 'var(--cyan-accent)' : 'var(--text-secondary)',
+                        fontFamily: 'var(--font-mono)'
                       }}
                     >
                       #{t}
@@ -466,50 +440,48 @@ export default function JournalPage({ _user }) {
                 </div>
               </div>
 
-              {/* Prompts Inspiration */}
               <div style={{ marginBottom: '14px' }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                  Need a spark? Click a prompt to paste:
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px', fontWeight: 500 }}>
+                  Guided prompts:
                 </span>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {REFLECTION_PROMPTS.slice(0, 3).map((prompt, idx) => (
+                  {REFLECTION_PROMPTS.map((prompt, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => handleApplyPrompt(prompt)}
                       style={{
-                        background: 'rgba(255, 255, 255, 0.02)',
+                        background: 'var(--bg-input)',
                         border: '1px dashed var(--border-color)',
-                        borderRadius: '8px',
-                        padding: '6px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        padding: '7px 10px',
                         fontSize: '0.78rem',
                         color: 'var(--text-secondary)',
-                        textAlign: 'left',
-                        cursor: 'pointer'
+                        textAlign: 'left'
                       }}
                     >
-                      💡 {prompt}
+                      {prompt}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Thought Content</label>
+                <label className="form-label">Entry Content</label>
                 <textarea
                   className="form-textarea"
                   rows={6}
-                  placeholder="Write freely. Your thoughts remain private..."
+                  placeholder="Write your thoughts..."
                   value={content}
                   onChange={e => setContent(e.target.value)}
                   required
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => setIsFormOpen(false)}
                   disabled={saving}
                 >
@@ -517,16 +489,25 @@ export default function JournalPage({ _user }) {
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-sm"
                   disabled={saving}
                 >
-                  {saving ? 'Saving...' : editingId ? 'Update Reflection' : 'Save Reflection (+10 XP)'}
+                  {saving ? 'Saving...' : editingId ? 'Update Entry' : 'Save Entry'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTargetId)}
+        title="Delete Journal Entry"
+        message="This will permanently remove this journal entry from your local records. This action cannot be undone."
+        confirmLabel="Delete Entry"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 }

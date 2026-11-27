@@ -8,28 +8,27 @@ import {
   Edit3,
   X,
   Sliders,
-  Check,
-  Info
+  Check
 } from 'lucide-react';
+import { CardListSkeleton } from '../components/SkeletonLoader.jsx';
 import { api } from '../api/client.js';
 import { sounds } from '../services/soundEffects.js';
 
 const AVAILABLE_EXERCISES = [
-  { name: 'Push-ups', unit: 'reps', defaultCapacity: 15, prompt: 'How many standard push-ups can you comfortably do?' },
-  { name: 'Squats', unit: 'reps', defaultCapacity: 25, prompt: 'How many bodyweight squats can you comfortably do?' },
-  { name: 'Plank', unit: 'seconds', defaultCapacity: 30, prompt: 'How many seconds can you comfortably hold a forearm plank?' },
-  { name: 'Walking', unit: 'minutes', defaultCapacity: 20, prompt: 'How many minutes of brisk walking feel comfortable?' },
-  { name: 'Running', unit: 'minutes', defaultCapacity: 10, prompt: 'How many minutes of light jogging/running feel comfortable?' },
-  { name: 'Jumping Jacks', unit: 'reps', defaultCapacity: 20, prompt: 'How many jumping jacks can you comfortably do in one go?' },
-  { name: 'Stretching & Mobility', unit: 'minutes', defaultCapacity: 10, prompt: 'How many minutes of gentle stretching do you enjoy?' }
+  { name: 'Push-ups', unit: 'reps', defaultCapacity: 15, prompt: 'Comfortable standard push-up capacity?' },
+  { name: 'Squats', unit: 'reps', defaultCapacity: 25, prompt: 'Comfortable bodyweight squat capacity?' },
+  { name: 'Plank', unit: 'seconds', defaultCapacity: 30, prompt: 'Comfortable forearm plank hold (seconds)?' },
+  { name: 'Walking', unit: 'minutes', defaultCapacity: 20, prompt: 'Comfortable brisk walking duration (minutes)?' },
+  { name: 'Running', unit: 'minutes', defaultCapacity: 10, prompt: 'Comfortable light jogging duration (minutes)?' },
+  { name: 'Jumping Jacks', unit: 'reps', defaultCapacity: 20, prompt: 'Comfortable jumping jacks per set?' },
+  { name: 'Stretching & Mobility', unit: 'minutes', defaultCapacity: 10, prompt: 'Preferred mobility session duration (minutes)?' }
 ];
 
-export default function TrainingPage({ _user, _onNavigate }) {
+export default function TrainingPage() {
   const [plans, setPlans] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Onboarding / Plan customization wizard
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
   const [selectedExerciseNames, setSelectedExerciseNames] = useState(['Push-ups', 'Squats', 'Plank']);
@@ -40,12 +39,10 @@ export default function TrainingPage({ _user, _onNavigate }) {
     'Walking': 20
   });
 
-  // Post-workout feedback modal
   const [feedbackSession, setFeedbackSession] = useState(null);
   const [feedbackChoice, setFeedbackChoice] = useState('comfortable');
   const [adjustmentChoice, setAdjustmentChoice] = useState('keep');
 
-  // Modify set modal
   const [modifyingSet, setModifyingSet] = useState(null);
   const [modifiedValue, setModifiedValue] = useState(8);
 
@@ -70,12 +67,10 @@ export default function TrainingPage({ _user, _onNavigate }) {
     loadTrainingData();
   }, []);
 
-  // Build or get today's workout session for an exercise plan
   const getSessionForPlan = (plan) => {
     const existing = sessions.find(s => s.exercisePlanId === plan.id);
     if (existing) return existing;
 
-    // Generate initial sets structure from plan
     const sets = [];
     const count = plan.currentSets || 3;
     const reps = plan.currentReps || 8;
@@ -131,9 +126,9 @@ export default function TrainingPage({ _user, _onNavigate }) {
 
         if (allSetsDone) {
           sounds.playSuccess();
-          // Prompt post-workout feedback modal
           setFeedbackSession(res.session);
           setFeedbackChoice('comfortable');
+          setAdjustmentChoice('keep');
         }
       }
     } catch (err) {
@@ -187,7 +182,6 @@ export default function TrainingPage({ _user, _onNavigate }) {
 
   const handleSkipExercise = (planName) => {
     sounds.playClick();
-    // Non-punitive skip for today
     setSessions(prev => [
       ...prev.filter(s => s.exerciseName !== planName),
       {
@@ -223,7 +217,7 @@ export default function TrainingPage({ _user, _onNavigate }) {
   };
 
   const handleFinishWizard = async () => {
-    sounds.playLevelUp();
+    sounds.playSuccess();
     try {
       for (const name of selectedExerciseNames) {
         const item = AVAILABLE_EXERCISES.find(e => e.name === name);
@@ -244,20 +238,14 @@ export default function TrainingPage({ _user, _onNavigate }) {
   };
 
   return (
-    <div style={{ maxWidth: '1020px', margin: '0 auto', padding: '32px 24px 80px' }}>
+    <div className="content-wrapper">
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' }}>
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--cyan-accent)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>
-              Personal Progression System
-            </span>
-          </div>
-          <h1 style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-            Daily Training
-          </h1>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            Adaptive bodyweight and movement workouts designed around your starting baseline.
+          <span className="section-eyebrow">Movement</span>
+          <h1 className="page-title">Activity Training</h1>
+          <p className="page-subtitle">
+            Adaptive bodyweight sessions calibrated to your baseline capacity and post-session feedback.
           </p>
         </div>
 
@@ -268,60 +256,37 @@ export default function TrainingPage({ _user, _onNavigate }) {
             setIsWizardOpen(true);
             setWizardStep(1);
           }}
-          style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
         >
-          <Sliders size={15} /> Customize My Plan
+          <Sliders size={14} /> Configure Routine
         </button>
       </div>
 
-      {/* Safety & Responsible Exercise Banner (Section 23) */}
-      <div style={{
-        background: 'rgba(47, 128, 237, 0.08)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '12px',
-        padding: '14px 18px',
-        marginBottom: '26px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        fontSize: '0.835rem',
-        color: 'var(--text-secondary)',
-        lineHeight: 1.5
-      }}>
-        <Info size={18} style={{ color: 'var(--cyan-accent)', flexShrink: 0 }} />
-        <span>
-          <strong>Comfort First:</strong> Recommended activities and progressions are suggestions based on your input. Progress at a comfortable pace. Stop immediately if you experience pain, dizziness, or unusual discomfort.
-        </span>
-      </div>
-
-      {/* Plans List / Workout Cards */}
+      {/* Plans List */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-          Loading your training schedule...
-        </div>
+        <CardListSkeleton count={2} />
       ) : plans.length === 0 ? (
-        <div className="glass-card" style={{ padding: '48px 24px', textAlign: 'center' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(77, 212, 216, 0.12)', color: 'var(--cyan-accent)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-            <Dumbbell size={28} />
+        <div className="glass-card" style={{ padding: '44px 24px', textAlign: 'center' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--cyan-soft)', color: 'var(--cyan-accent)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
+            <Dumbbell size={24} />
           </div>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px' }}>
-            Create Your Exercise Plan
+          <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+            Set Up an Activity Plan
           </h3>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', maxWidth: '480px', margin: '0 auto 20px' }}>
-            Select the bodyweight activities you enjoy and enter your comfortable starting numbers. MindSense will build a gradual routine.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', maxWidth: '460px', margin: '0 auto 20px' }}>
+            Choose movements you enjoy and specify a comfortable starting baseline. Targets adjust gradually based on your feedback.
           </p>
           <button
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
             onClick={() => {
               sounds.playClick();
               setIsWizardOpen(true);
             }}
           >
-            Start Setup Wizard <ChevronRight size={16} />
+            Configure Routine <ChevronRight size={15} />
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           {plans.map(plan => {
             const session = getSessionForPlan(plan);
             const isSkipped = session.skipped;
@@ -334,91 +299,87 @@ export default function TrainingPage({ _user, _onNavigate }) {
                 key={plan.id}
                 className="glass-card"
                 style={{
-                  padding: '24px',
                   opacity: isSkipped ? 0.6 : 1,
-                  border: isAllCompleted ? '1px solid rgba(77, 212, 216, 0.4)' : '1px solid var(--border-color)',
-                  transition: 'all 0.2s ease'
+                  borderColor: isAllCompleted ? 'var(--border-subtle)' : 'var(--border-color)'
                 }}
               >
-                {/* Exercise Header */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{
-                      width: '42px',
-                      height: '42px',
-                      borderRadius: '12px',
-                      background: isAllCompleted ? 'rgba(52, 211, 153, 0.15)' : 'rgba(47, 128, 237, 0.15)',
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '10px',
+                      background: isAllCompleted ? 'var(--emo-happy-bg)' : 'var(--cyan-soft)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: isAllCompleted ? '#34D399' : 'var(--cyan-accent)'
+                      color: isAllCompleted ? 'var(--emo-happy)' : 'var(--cyan-accent)'
                     }}>
-                      <Dumbbell size={20} />
+                      <Dumbbell size={18} />
                     </div>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <h3 style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                           {plan.exerciseName}
                         </h3>
                         <span style={{
                           fontSize: '0.7rem',
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          background: 'rgba(56, 189, 248, 0.12)',
-                          color: 'var(--cyan-accent)',
-                          fontWeight: 700
+                          padding: '2px 7px',
+                          borderRadius: '4px',
+                          background: 'var(--bg-input)',
+                          border: '1px solid var(--border-color)',
+                          color: 'var(--text-secondary)',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 600
                         }}>
-                          Level {plan.currentLevel || 1}
+                          Stage {plan.currentLevel || 1}
                         </span>
                         {isAllCompleted && (
-                          <span style={{ fontSize: '0.72rem', color: '#34D399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-                            <CheckCircle2 size={13} /> Completed Today
+                          <span style={{ fontSize: '0.75rem', color: 'var(--emo-happy)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <CheckCircle2 size={13} /> Completed
                           </span>
                         )}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                        Target: {session.target} • Baseline Capacity: {plan.startingCapacity} {plan.unit}
+                      <div className="tabular-nums" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                        Target: {session.target} · Baseline: {plan.startingCapacity} {plan.unit}
                       </div>
                     </div>
                   </div>
 
-                  {/* Actions for this exercise */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {!isAllCompleted && !isSkipped && (
                       <button
                         className="btn btn-outline btn-sm"
                         onClick={() => handleSkipExercise(plan.exerciseName)}
-                        style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}
-                        title="Skip this exercise for today"
+                        style={{ fontSize: '0.75rem' }}
                       >
                         <SkipForward size={13} /> Skip Today
                       </button>
                     )}
                     <button
                       onClick={() => handleRemovePlan(plan.id)}
-                      style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', padding: '6px', cursor: 'pointer' }}
+                      style={{ color: 'var(--text-muted)', padding: '6px' }}
                       title="Remove from routine"
+                      aria-label="Remove exercise"
                     >
                       <Trash2 size={15} />
                     </button>
                   </div>
                 </div>
 
-                {/* Sets Grid */}
-                {!isSkipped && (
+                {!isSkipped ? (
                   <div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '14px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
                       {(session.sets || []).map((s, idx) => {
                         const isDone = s.completed;
-
                         return (
                           <div
                             key={idx}
                             style={{
-                              background: isDone ? 'rgba(77, 212, 216, 0.08)' : 'var(--bg-input)',
+                              background: 'var(--bg-input)',
                               border: '1px solid',
-                              borderColor: isDone ? 'rgba(77, 212, 216, 0.3)' : 'var(--border-color)',
-                              borderRadius: '12px',
+                              borderColor: isDone ? 'var(--border-subtle)' : 'var(--border-color)',
+                              borderRadius: 'var(--radius-md)',
                               padding: '12px 14px',
                               display: 'flex',
                               justifyContent: 'space-between',
@@ -426,10 +387,10 @@ export default function TrainingPage({ _user, _onNavigate }) {
                             }}
                           >
                             <div>
-                              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
+                              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
                                 Set {s.setNumber}
                               </div>
-                              <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
+                              <div className="tabular-nums" style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
                                 {s.completed ? s.completedValue : s.targetValue} {plan.unit === 'seconds' ? 'sec' : plan.unit === 'minutes' ? 'min' : 'reps'}
                               </div>
                             </div>
@@ -440,21 +401,21 @@ export default function TrainingPage({ _user, _onNavigate }) {
                                   <button
                                     className="btn btn-outline btn-sm"
                                     onClick={() => handleOpenModifySet(plan, s, idx)}
-                                    style={{ padding: '5px 8px', fontSize: '0.7rem', color: 'var(--text-muted)' }}
-                                    title="Modify Target"
+                                    style={{ padding: '5px 8px', fontSize: '0.7rem' }}
+                                    title="Adjust target"
                                   >
                                     <Edit3 size={12} />
                                   </button>
                                   <button
                                     className="btn btn-primary btn-sm"
                                     onClick={() => handleCompleteSet(plan, idx)}
-                                    style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+                                    style={{ padding: '5px 12px', fontSize: '0.75rem' }}
                                   >
                                     Done
                                   </button>
                                 </>
                               ) : (
-                                <span style={{ color: 'var(--cyan-accent)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.8rem', fontWeight: 700 }}>
+                                <span style={{ color: 'var(--emo-happy)', display: 'inline-flex', alignItems: 'center' }}>
                                   <Check size={16} />
                                 </span>
                               )}
@@ -464,19 +425,13 @@ export default function TrainingPage({ _user, _onNavigate }) {
                       })}
                     </div>
 
-                    {/* Progress summary for this exercise */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <span>Completed Sets: {completedSetsCount} / {totalSetsCount}</span>
-                      {completedSetsCount === totalSetsCount && (
-                        <span style={{ color: '#34D399', fontWeight: 600 }}>+20 XP Awarded</span>
-                      )}
+                    <div className="tabular-nums" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      Completed sets: {completedSetsCount} / {totalSetsCount}
                     </div>
                   </div>
-                )}
-
-                {isSkipped && (
-                  <div style={{ padding: '12px', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '8px', fontSize: '0.825rem', color: 'var(--text-muted)' }}>
-                    Skipped for today. No progress was lost, and targets remain ready for when you next return.
+                ) : (
+                  <div style={{ padding: '12px', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', fontSize: '0.825rem', color: 'var(--text-muted)' }}>
+                    Skipped for today. Your targets remain unchanged for your next session.
                   </div>
                 )}
               </div>
@@ -489,15 +444,15 @@ export default function TrainingPage({ _user, _onNavigate }) {
       {modifyingSet && (
         <div className="modal-overlay" onClick={() => setModifyingSet(null)}>
           <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxWidth: '380px' }}>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px' }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px' }}>
               Adjust Set {modifyingSet.setObj.setNumber} Target
             </h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-              Modify the target {modifyingSet.plan.unit} for this set if you feel like doing more or less today.
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+              Update the target {modifyingSet.plan.unit} for this set.
             </p>
 
             <div className="form-group">
-              <label className="form-label">Target {modifyingSet.plan.unit}</label>
+              <label className="form-label">Target ({modifyingSet.plan.unit})</label>
               <input
                 type="number"
                 className="form-input"
@@ -509,41 +464,40 @@ export default function TrainingPage({ _user, _onNavigate }) {
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '18px' }}>
               <button className="btn btn-secondary btn-sm" onClick={() => setModifyingSet(null)}>
                 Cancel
               </button>
               <button className="btn btn-primary btn-sm" onClick={handleSaveModifiedSet}>
-                Update Target
+                Update
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Post-Workout Feedback Modal (Section 8) */}
+      {/* Post-Workout Feedback Modal */}
       {feedbackSession && (
         <div className="modal-overlay" onClick={() => setFeedbackSession(null)}>
           <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxWidth: '440px' }}>
-            <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-              <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(52, 211, 153, 0.15)', color: '#34D399', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' }}>
-                <CheckCircle2 size={26} />
+            <div style={{ textAlign: 'center', marginBottom: '18px' }}>
+              <div className="peak-celebrate follow-through-ring" style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'var(--emo-happy-bg)', color: 'var(--emo-happy)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
+                <CheckCircle2 size={22} />
               </div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                Workout Completed!
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Session Complete
               </h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                How did the {feedbackSession.exerciseName} sets feel today?
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                How did the {feedbackSession.exerciseName} sets feel?
               </p>
             </div>
 
-            {/* Difficulty choices */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '18px' }}>
               {[
-                { id: 'easy', label: 'Easy', desc: 'Could do more reps' },
-                { id: 'comfortable', label: 'Comfortable', desc: 'Just the right effort' },
-                { id: 'difficult', label: 'Difficult', desc: 'Challenging but completed' },
-                { id: 'too_difficult', label: 'Too Difficult', desc: 'Felt strained / fatigued' }
+                { id: 'easy', label: 'Light', desc: 'Could add volume' },
+                { id: 'comfortable', label: 'Comfortable', desc: 'Appropriate pace' },
+                { id: 'difficult', label: 'Challenging', desc: 'High effort' },
+                { id: 'too_difficult', label: 'Overexerting', desc: 'Felt strained' }
               ].map(opt => (
                 <button
                   key={opt.id}
@@ -554,8 +508,8 @@ export default function TrainingPage({ _user, _onNavigate }) {
                   }}
                   style={{
                     padding: '12px',
-                    borderRadius: '10px',
-                    background: feedbackChoice === opt.id ? 'rgba(77, 212, 216, 0.12)' : 'var(--bg-input)',
+                    borderRadius: 'var(--radius-sm)',
+                    background: feedbackChoice === opt.id ? 'var(--cyan-soft)' : 'var(--bg-input)',
                     border: '1px solid',
                     borderColor: feedbackChoice === opt.id ? 'var(--cyan-accent)' : 'var(--border-color)',
                     color: 'var(--text-primary)',
@@ -563,54 +517,51 @@ export default function TrainingPage({ _user, _onNavigate }) {
                     cursor: 'pointer'
                   }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{opt.label}</div>
-                  <div style={{ fontSize: '0.725rem', color: 'var(--text-secondary)', marginTop: '2px' }}>{opt.desc}</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{opt.label}</div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '2px' }}>{opt.desc}</div>
                 </button>
               ))}
             </div>
 
-            {/* Adaptation question if difficult or easy */}
             {feedbackChoice === 'too_difficult' && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.08)', padding: '12px', borderRadius: '10px', marginBottom: '18px', fontSize: '0.825rem' }}>
-                <div style={{ fontWeight: 600, color: '#EF4444', marginBottom: '4px' }}>Adaptive Recommendation:</div>
-                <div style={{ color: 'var(--text-secondary)', marginBottom: '8px' }}>Would you like to reduce the next session's target slightly?</div>
-                <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ background: 'var(--emo-angry-bg)', padding: '12px', borderRadius: 'var(--radius-sm)', marginBottom: '16px', fontSize: '0.82rem' }}>
+                <div style={{ fontWeight: 600, color: 'var(--emo-angry)', marginBottom: '6px' }}>Adjust next session target?</div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button
                     className={`btn btn-sm ${adjustmentChoice === 'reduce' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setAdjustmentChoice('reduce')}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Reduce Next Target (-10%)
+                    Reduce Target (-10%)
                   </button>
                   <button
                     className={`btn btn-sm ${adjustmentChoice === 'repeat' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setAdjustmentChoice('repeat')}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Repeat Current Target
+                    Keep Current
                   </button>
                 </div>
               </div>
             )}
 
             {feedbackChoice === 'easy' && (
-              <div style={{ background: 'rgba(52, 211, 153, 0.08)', padding: '12px', borderRadius: '10px', marginBottom: '18px', fontSize: '0.825rem' }}>
-                <div style={{ fontWeight: 600, color: '#34D399', marginBottom: '4px' }}>Ready for a Micro-Progression?</div>
-                <div style={{ color: 'var(--text-secondary)', marginBottom: '8px' }}>Would you like to increase the target next time?</div>
-                <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ background: 'var(--emo-happy-bg)', padding: '12px', borderRadius: 'var(--radius-sm)', marginBottom: '16px', fontSize: '0.82rem' }}>
+                <div style={{ fontWeight: 600, color: 'var(--emo-happy)', marginBottom: '6px' }}>Increase next session target?</div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button
                     className={`btn btn-sm ${adjustmentChoice === 'increase' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setAdjustmentChoice('increase')}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Increase Target Next Time
+                    Increase Slightly
                   </button>
                   <button
                     className={`btn btn-sm ${adjustmentChoice === 'keep' ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => setAdjustmentChoice('keep')}
                     style={{ fontSize: '0.75rem' }}
                   >
-                    Keep Current Target
+                    Keep Current
                   </button>
                 </div>
               </div>
@@ -619,40 +570,40 @@ export default function TrainingPage({ _user, _onNavigate }) {
             <button
               className="btn btn-primary"
               onClick={handleSubmitFeedback}
-              style={{ width: '100%', padding: '11px' }}
+              style={{ width: '100%' }}
             >
-              Save Feedback &amp; Finish
+              Save Feedback
             </button>
           </div>
         </div>
       )}
 
-      {/* Plan Setup / Customization Wizard (Section 3 & 4) */}
+      {/* Setup Wizard */}
       {isWizardOpen && (
         <div className="modal-overlay" onClick={() => setIsWizardOpen(false)}>
-          <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxWidth: '520px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {wizardStep === 1 ? 'Step 1: Choose Activities' : 'Step 2: Starting Comfortable Capacity'}
+          <div className="modal-dialog" onClick={e => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                {wizardStep === 1 ? 'Select Exercises' : 'Set Starting Baselines'}
               </h3>
               <button
                 onClick={() => setIsWizardOpen(false)}
-                style={{ color: 'var(--text-muted)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                style={{ color: 'var(--text-muted)', padding: '4px' }}
+                aria-label="Close"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             {wizardStep === 1 ? (
               <div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                  What activities would you like to include in your routine? You can select or skip every exercise.
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                  Select activities to include in your routine.
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '22px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
                   {AVAILABLE_EXERCISES.map(item => {
                     const isSelected = selectedExerciseNames.includes(item.name);
-
                     return (
                       <div
                         key={item.name}
@@ -663,9 +614,9 @@ export default function TrainingPage({ _user, _onNavigate }) {
                           );
                         }}
                         style={{
-                          padding: '12px 14px',
-                          borderRadius: '10px',
-                          background: isSelected ? 'rgba(77, 212, 216, 0.1)' : 'var(--bg-input)',
+                          padding: '11px 14px',
+                          borderRadius: 'var(--radius-sm)',
+                          background: isSelected ? 'var(--cyan-soft)' : 'var(--bg-input)',
                           border: '1px solid',
                           borderColor: isSelected ? 'var(--cyan-accent)' : 'var(--border-color)',
                           display: 'flex',
@@ -674,14 +625,14 @@ export default function TrainingPage({ _user, _onNavigate }) {
                           cursor: 'pointer'
                         }}
                       >
-                        <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                        <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
                           {item.name}
                         </span>
                         <input
                           type="checkbox"
                           checked={isSelected}
-                          onChange={() => {}} // handled by parent div
-                          style={{ accentColor: 'var(--cyan-accent)', cursor: 'pointer' }}
+                          onChange={() => { }}
+                          style={{ accentColor: 'var(--primary-blue)', cursor: 'pointer' }}
                         />
                       </div>
                     );
@@ -700,24 +651,24 @@ export default function TrainingPage({ _user, _onNavigate }) {
                       setWizardStep(2);
                     }}
                   >
-                    Next: Set Baselines <ChevronRight size={14} />
+                    Next <ChevronRight size={14} />
                   </button>
                 </div>
               </div>
             ) : (
               <div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                  Enter how many reps, seconds, or minutes you can comfortably perform today. This sets your safe baseline.
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+                  Enter a comfortable starting target for each selected exercise.
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '22px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
                   {selectedExerciseNames.map(name => {
                     const item = AVAILABLE_EXERCISES.find(e => e.name === name);
                     if (!item) return null;
 
                     return (
-                      <div key={name} style={{ background: 'var(--bg-input)', padding: '12px 14px', borderRadius: '10px' }}>
-                        <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
+                      <div key={name} style={{ background: 'var(--bg-input)', padding: '12px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
+                        <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
                           {item.prompt}
                         </label>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -727,9 +678,9 @@ export default function TrainingPage({ _user, _onNavigate }) {
                             min="1"
                             value={capacities[name] ?? item.defaultCapacity}
                             onChange={e => setCapacities({ ...capacities, [name]: e.target.value })}
-                            style={{ maxWidth: '140px' }}
+                            style={{ maxWidth: '130px' }}
                           />
-                          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                          <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
                             {item.unit}
                           </span>
                         </div>
@@ -749,7 +700,7 @@ export default function TrainingPage({ _user, _onNavigate }) {
                     Back
                   </button>
                   <button className="btn btn-primary btn-sm" onClick={handleFinishWizard}>
-                    Save Routine &amp; Start
+                    Save Routine
                   </button>
                 </div>
               </div>

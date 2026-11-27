@@ -16,6 +16,10 @@ build/
 .env.production.local
 *.local
 
+# ⚠️  DATABASE — never commit user data to git
+server/data/
+*.json.bak
+
 # Logs
 logs/
 *.log

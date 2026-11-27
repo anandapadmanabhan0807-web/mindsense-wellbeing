@@ -6,7 +6,8 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   server: {
-    host: true,
+    // host: true  ← REMOVED: binding to 0.0.0.0 exposes dev server to the
+    //               entire local network. Enable only when LAN testing is needed.
     port: 3000,
     proxy: {
       '/api': {

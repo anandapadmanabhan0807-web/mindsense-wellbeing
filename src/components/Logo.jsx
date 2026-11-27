@@ -1,11 +1,6 @@
 import React from 'react';
 
-/**
- * MindSense Abstract Logo
- * Combines neural signal curves + concentric awareness rings + subtle heart/well-being geometry.
- * strictly non-human.
- */
-export default function Logo({ size = 34, showText = true, className = '' }) {
+export default function Logo({ size = 32, showText = true, className = '' }) {
   return (
     <div className={`logo-container ${className}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
       <svg
@@ -14,70 +9,46 @@ export default function Logo({ size = 34, showText = true, className = '' }) {
         viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        style={{ flexShrink: 0, filter: 'drop-shadow(0 2px 8px rgba(77, 212, 216, 0.35))' }}
+        style={{ flexShrink: 0 }}
       >
         <defs>
-          <linearGradient id="mindsenseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4DD4D8" />
-            <stop offset="50%" stopColor="#2F80ED" />
-            <stop offset="100%" stopColor="#7657D8" />
-          </linearGradient>
-          <linearGradient id="innerPulse" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#2F80ED" stopOpacity="0.8" />
-            <stop offset="100%" stopColor="#4DD4D8" stopOpacity="0.9" />
+          <linearGradient id="mindsenseMark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="100%" stopColor="#2563EB" />
           </linearGradient>
         </defs>
 
-        {/* Outer subtle concentric signal circle */}
-        <circle
-          cx="18"
-          cy="18"
-          r="16"
-          stroke="url(#mindsenseGrad)"
-          strokeWidth="1.5"
-          strokeDasharray="4 3"
-          opacity="0.6"
-        />
-
-        {/* Brain/Mind Wave Synaptic Curves */}
+        <rect width="36" height="36" rx="10" fill="url(#mindsenseMark)" />
+        <circle cx="18" cy="18" r="9.5" stroke="#FFFFFF" strokeWidth="1.75" strokeOpacity="0.88" />
         <path
-          d="M10 18C10 13.58 13.58 10 18 10C22.42 10 26 13.58 26 18C26 21 24 23.5 21.5 24.5C20.5 24.9 19.5 26 18 26C16.5 26 15.5 24.9 14.5 24.5C12 23.5 10 21 10 18Z"
-          fill="url(#innerPulse)"
-          opacity="0.85"
+          d="M12.5 18.5C14.2 14.5 16.2 14.5 18 18C19.8 21.5 21.8 21.5 23.5 17.5"
+          stroke="#FFFFFF"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-
-        {/* Subtle Well-Being / Heart Apex Node */}
-        <path
-          d="M18 13C16.5 11 13 12 13 15C13 18.5 18 21.5 18 21.5C18 21.5 23 18.5 23 15C23 12 19.5 11 18 13Z"
-          fill="#F8FAFF"
-          opacity="0.95"
-        />
-
-        {/* Core signal node */}
-        <circle cx="18" cy="16" r="2.2" fill="#4DD4D8" />
+        <circle cx="18" cy="18" r="2" fill="#FFFFFF" />
       </svg>
 
       {showText && (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{
-            fontSize: size > 30 ? '1.25rem' : '1.05rem',
+            fontSize: size > 30 ? '1.15rem' : '1.02rem',
             fontWeight: 800,
             letterSpacing: '-0.03em',
-            background: 'linear-gradient(135deg, #F8FAFF 30%, #4DD4D8 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
+            color: 'var(--text-primary)',
             lineHeight: 1.1
           }}>
             MindSense
           </span>
           <span style={{
-            fontSize: '0.65rem',
+            fontSize: '0.625rem',
             fontWeight: 600,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: 'var(--text-muted)'
           }}>
-            AI Well-Being
+            Well-Being
           </span>
         </div>
       )}

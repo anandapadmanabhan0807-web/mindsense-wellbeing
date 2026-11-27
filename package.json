@@ -5,8 +5,8 @@
   "description": "MindSense — Intelligent Emotional Self-Awareness & Mental Well-Being Web Application with Affective NLP Pipeline",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -p \"[{name}]\" -n \"SERVER,CLIENT\" -c \"cyan,blue\" \"node server/index.js\" \"vite\"",
-    "server": "node server/index.js",
+    "dev": "concurrently -k -p \"[{name}]\" -n \"SERVER,CLIENT\" -c \"cyan,blue\" \"node --env-file-if-exists=.env server/index.js\" \"vite\"",
+    "server": "node --env-file-if-exists=.env server/index.js",
     "client": "vite",
     "build": "vite build",
     "lint": "oxlint",
@@ -29,6 +29,11 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "bcrypt": "^5.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "zod": "^3.22.4",
     "concurrently": "^10.0.5",
     "cors": "^2.8.6",
     "express": "^5.2.1",

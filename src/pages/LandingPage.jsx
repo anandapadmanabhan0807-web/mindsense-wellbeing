@@ -1,571 +1,331 @@
 import React from 'react';
 import {
-  SmilePlus,
-  Cpu,
-  LineChart,
-  HeartHandshake,
-  ShieldCheck,
-  ArrowRight,
-  Lock,
-  ExternalLink,
-  ChevronRight
+  SmilePlus, Cpu, LineChart, HeartHandshake,
+  ShieldCheck, ArrowRight, Lock, ChevronRight,
+  Zap, TrendingUp
 } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function LandingPage({ onStartCheckIn, onOpenAuth, onNavigate }) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Top Navigation */}
-      <header style={{
-        height: '76px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 24px',
-        maxWidth: '1200px',
-        margin: '0 auto',
-        width: '100%'
-      }}>
-        <Logo size={36} />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <button
-            className="btn btn-outline btn-sm"
-            onClick={() => onOpenAuth('login')}
-          >
-            Sign In
-          </button>
-          <button
-            className="btn btn-primary btn-sm"
-            onClick={onStartCheckIn}
-          >
-            Start Check-In
-          </button>
+      {/* ── Top navigation ───────────────────────────────────────── */}
+      <header style={{
+        height: '64px',
+        borderBottom: '1px solid var(--border-color)',
+        background: 'var(--bg-surface)',
+        position: 'sticky',
+        top: 0,
+        zIndex: 50,
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)'
+      }}>
+        <div style={{
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 24px',
+          maxWidth: '1160px',
+          margin: '0 auto',
+          width: '100%'
+        }}>
+          <Logo size={30} />
+
+          <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+            <a href="#capabilities" className="landing-nav-link">Capabilities</a>
+            <a href="#workflow"     className="landing-nav-link">Workflow</a>
+            <button onClick={() => onNavigate('privacy')} className="landing-nav-link">Privacy</button>
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button className="btn btn-ghost btn-sm" onClick={(e) => onOpenAuth('login', e)}>
+              Sign In
+            </button>
+            <button className="btn btn-primary btn-sm" onClick={onStartCheckIn}>
+              Get Started
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* ── Hero ─────────────────────────────────────────────────── */}
       <section style={{
-        padding: '60px 24px 80px',
+        padding: 'clamp(52px, 8vw, 88px) 24px clamp(60px, 8vw, 96px)',
         maxWidth: '1160px',
         margin: '0 auto',
         width: '100%',
         display: 'grid',
         gridTemplateColumns: '1fr',
-        gap: '48px',
+        gap: '52px',
         alignItems: 'center'
-      }} className="hero-grid">
+      }} className="hero-grid" id="hero">
         <style>{`
-          @media (min-width: 900px) {
-            .hero-grid { grid-template-columns: 1.15fr 0.85fr !important; }
-          }
+          @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.1fr 0.9fr !important; } }
         `}</style>
 
-        {/* Hero Left Content */}
+        {/* Left copy */}
         <div>
           <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '5px 12px',
-            borderRadius: '999px',
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.22)',
-            color: 'var(--cyan-accent)',
-            fontSize: '0.78rem',
-            fontWeight: 600,
-            marginBottom: '20px',
-            letterSpacing: '0.01em'
+            display: 'inline-flex', alignItems: 'center', gap: '7px',
+            padding: '4px 13px', borderRadius: 'var(--radius-full)',
+            background: 'var(--accent-soft)', border: '1px solid var(--accent-border)',
+            color: 'var(--accent)', fontSize: '0.72rem', fontWeight: 700,
+            marginBottom: '22px', letterSpacing: '0.03em'
           }}>
-            <span>Affective Computing • Emotion Intelligence Platform</span>
+            <Zap size={11} />
+            Local-First Emotional Well-Being Platform
           </div>
 
           <h1 style={{
-            fontSize: 'clamp(2.3rem, 4.5vw, 3.4rem)',
+            fontSize: 'clamp(2.1rem, 4.5vw, 3.2rem)',
             fontWeight: 800,
-            lineHeight: 1.15,
+            lineHeight: 1.12,
             letterSpacing: '-0.03em',
-            marginBottom: '18px',
+            marginBottom: '20px',
             color: 'var(--text-primary)'
           }}>
-            Understand your mood.<br />
-            <span style={{
-              background: 'linear-gradient(135deg, #38BDF8 0%, #60A5FA 50%, #818CF8 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}>
-              Take care of your mind.
-            </span>
+            Understand emotional patterns.{' '}
+            <span style={{ color: 'var(--accent)' }}>Protect mental clarity.</span>
           </h1>
 
           <p style={{
-            fontSize: '1.05rem',
-            color: 'var(--text-secondary)',
-            lineHeight: 1.6,
-            maxWidth: '520px',
-            marginBottom: '28px'
+            fontSize: '1.025rem', color: 'var(--text-secondary)',
+            lineHeight: 1.68, maxWidth: '500px', marginBottom: '32px'
           }}>
-            MindSense uses simple AI-based emotion analysis and human-centered design to help you reflect on your emotional well-being.
+            MindSense brings structured mood check-ins, longitudinal trend analytics,
+            private journaling, and recovery routines into one calm, local-first workspace.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-            <button
-              className="btn btn-accent btn-lg"
-              onClick={onStartCheckIn}
-            >
-              Start a Check-In <ArrowRight size={17} />
+            <button className="btn btn-primary btn-lg" onClick={onStartCheckIn}>
+              Start a Check-In <ArrowRight size={16} />
             </button>
-
-            <a
-              href="#features"
-              className="btn btn-secondary btn-lg"
-            >
-              Explore Features
-            </a>
+            <button className="btn btn-secondary btn-lg" onClick={(e) => onOpenAuth('login', e)}>
+              Sign In to Workspace
+            </button>
           </div>
 
-          {/* Credibility & Disclaimer note */}
-          <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-            <ShieldCheck size={15} style={{ color: 'var(--cyan-accent)', flexShrink: 0 }} />
-            <span>Client-isolated data. Educational & self-awareness tool — not medical diagnostic software.</span>
+          <div style={{ marginTop: '28px', display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
+            {[
+              { icon: ShieldCheck, text: 'Zero third-party telemetry' },
+              { icon: Lock,        text: 'Fully local data storage' },
+              { icon: TrendingUp,  text: '7-state affective analysis' }
+            ].map(({ icon: Icon, text }) => (
+              <div key={text} style={{ display: 'flex', alignItems: 'center', gap: '7px', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+                <Icon size={14} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+                <span>{text}</span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Hero Right Visual: Authentic Affective Computing Telemetry Panel (NO PEOPLE) */}
-        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-          <div className="glass-card" style={{
-            width: '100%',
-            maxWidth: '460px',
-            padding: '20px',
-            border: '1px solid rgba(56, 189, 248, 0.25)',
-            boxShadow: '0 16px 40px -8px rgba(2, 6, 23, 0.7), 0 0 24px rgba(56, 189, 248, 0.12)'
-          }}>
-            {/* Telemetry Header */}
+        {/* Right: Preview card */}
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="glass-card" style={{ width: '100%', maxWidth: '440px', boxShadow: 'var(--shadow-lg)' }}>
+            {/* Card header */}
             <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              borderBottom: '1px solid var(--border-color)',
-              paddingBottom: '12px',
-              marginBottom: '14px'
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', marginBottom: '16px'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', boxShadow: '0 0 8px #10B981' }} />
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                  Affective Telemetry
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--success)', boxShadow: '0 0 0 2px var(--success-soft)' }} />
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                  Check-In Evaluation
                 </span>
               </div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--cyan-accent)', background: 'rgba(56, 189, 248, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>
-                NLP Lexicon v1.2
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: 'var(--accent)', background: 'var(--accent-soft)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--accent-border)' }}>
+                Local Engine
               </span>
             </div>
 
-            {/* Input Reflection Sample */}
-            <div style={{
-              background: 'var(--bg-input)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-md)',
-              padding: '12px 14px',
-              marginBottom: '14px'
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Sample Reflection Input
-                </span>
-                <span style={{ fontSize: '0.7rem', color: 'var(--cyan-accent)', fontFamily: 'var(--font-mono)' }}>
-                  Text • 74 chars
-                </span>
+            {/* Sample input */}
+            <div style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '12px 14px', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>Reflection</span>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Text Input</span>
               </div>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontStyle: 'italic', lineHeight: 1.45 }}>
-                "Finished a demanding presentation today, felt a great sense of relief and calm afterwards."
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-primary)', lineHeight: 1.5, fontStyle: 'italic' }}>
+                "Finished a demanding quarterly review and felt steady relief afterward."
               </p>
             </div>
 
-            {/* Output State Banner */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '10px',
-              marginBottom: '14px'
-            }}>
-              <div style={{
-                background: 'rgba(56, 189, 248, 0.08)',
-                border: '1px solid rgba(56, 189, 248, 0.22)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '8px 10px',
-                textAlign: 'center'
-              }}>
-                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Primary State</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--cyan-accent)', marginTop: '2px' }}>CALM</div>
-              </div>
-
-              <div style={{
-                background: 'rgba(37, 99, 235, 0.08)',
-                border: '1px solid rgba(37, 99, 235, 0.22)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '8px 10px',
-                textAlign: 'center'
-              }}>
-                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Confidence</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#93C5FD', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>84.2%</div>
-              </div>
-
-              <div style={{
-                background: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.22)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '8px 10px',
-                textAlign: 'center'
-              }}>
-                <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Valence</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#34D399', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>+0.78</div>
-              </div>
+            {/* Result tiles */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '14px' }}>
+              {[
+                { label: 'Primary State', value: 'Calm',     color: 'var(--emo-calm)',    bg: 'var(--emo-calm-bg)' },
+                { label: 'Confidence',    value: '84%',      color: 'var(--text-primary)', bg: 'var(--bg-input)', mono: true },
+                { label: 'Signal',        value: 'Balanced', color: 'var(--emo-happy)',   bg: 'var(--emo-happy-bg)' }
+              ].map(t => (
+                <div key={t.label} style={{ background: t.bg, border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', padding: '10px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.63rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>{t.label}</div>
+                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: t.color, marginTop: '3px', fontFamily: t.mono ? 'var(--font-mono)' : 'inherit' }}>{t.value}</div>
+                </div>
+              ))}
             </div>
 
-            {/* Probability Vector Bars */}
+            {/* Distribution bars */}
             <div style={{ marginBottom: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Affective Density Vector
-                </span>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>
-                  7 classes
-                </span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Distribution</span>
+                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>7 states</span>
               </div>
-
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {[
-                  { label: 'Calm', pct: 84, color: '#38BDF8' },
-                  { label: 'Happy', pct: 11, color: '#34D399' },
-                  { label: 'Neutral', pct: 4, color: '#94A3B8' },
-                  { label: 'Stressed', pct: 1, color: '#FB923C' }
+                  { label: 'Calm',    pct: 84, color: 'var(--emo-calm)' },
+                  { label: 'Happy',   pct: 11, color: 'var(--emo-happy)' },
+                  { label: 'Neutral', pct: 4,  color: 'var(--emo-neutral)' },
+                  { label: 'Stressed',pct: 1,  color: 'var(--emo-stressed)' }
                 ].map(item => (
                   <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem' }}>
-                    <span style={{ width: '48px', color: 'var(--text-secondary)', fontWeight: 500 }}>{item.label}</span>
+                    <span style={{ width: '50px', color: 'var(--text-secondary)', fontWeight: 500 }}>{item.label}</span>
                     <div style={{ flex: 1, height: '5px', background: 'var(--bg-input)', borderRadius: '999px', overflow: 'hidden' }}>
                       <div style={{ width: `${item.pct}%`, height: '100%', background: item.color, borderRadius: '999px' }} />
                     </div>
-                    <span style={{ width: '30px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: item.color, fontWeight: 600 }}>{item.pct}%</span>
+                    <span className="tabular-nums" style={{ width: '30px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.72rem' }}>{item.pct}%</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Generated Contextual Insight Preview */}
-            <div style={{
-              background: 'var(--bg-surface-elevated)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '10px 12px',
-              fontSize: '0.78rem',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.45,
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '8px'
-            }}>
-              <span style={{ color: 'var(--cyan-accent)', fontWeight: 700 }}>•</span>
-              <span>
-                <strong>System Observation:</strong> Positive lexical valence detected. Suggesting continuation of grounding routine.
-              </span>
+            {/* Recommendation */}
+            <div style={{ background: 'var(--bg-surface-elevated)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', padding: '10px 12px', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              <strong style={{ color: 'var(--text-primary)' }}>Recommended:</strong> Maintain steady recovery pacing with a short evening screen break.
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4 Feature Cards Section */}
-      <section id="features" style={{
-        padding: '50px 24px 60px',
-        maxWidth: '1160px',
-        margin: '0 auto',
-        width: '100%'
+      {/* ── Capabilities ─────────────────────────────────────────── */}
+      <section id="capabilities" style={{
+        padding: 'clamp(44px,6vw,72px) 24px',
+        background: 'var(--bg-surface)',
+        borderTop: '1px solid var(--border-color)',
+        borderBottom: '1px solid var(--border-color)'
       }}>
-        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--cyan-accent)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            System Architecture
-          </span>
-          <h2 style={{ fontSize: '1.85rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '4px', letterSpacing: '-0.02em' }}>
-            Core AI &amp; Well-Being Features
+        <div style={{ maxWidth: '1160px', margin: '0 auto', width: '100%' }}>
+          <div style={{ marginBottom: '36px', maxWidth: '540px' }}>
+            <span className="section-eyebrow">Platform Capabilities</span>
+            <h2 style={{ fontSize: 'clamp(1.5rem, 3vw, 1.9rem)', fontWeight: 700, color: 'var(--text-primary)', marginTop: '6px', letterSpacing: '-0.025em', lineHeight: 1.25 }}>
+              Built for daily emotional clarity
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '8px', fontSize: '0.9rem', lineHeight: 1.65 }}>
+              Structured reflection, longitudinal analytics, and practical recovery tools — without distractions or external data exposure.
+            </p>
+          </div>
+
+          <div className="grid-4">
+            {[
+              { icon: SmilePlus,    color: 'var(--emo-calm)',    bg: 'var(--emo-calm-bg)',    title: 'Mood Check-Ins',      desc: 'Log reflections via text or voice with immediate multi-state emotional tone evaluation.', meta: 'Text & Voice' },
+              { icon: Cpu,         color: 'var(--primary)',     bg: 'var(--primary-subtle)', title: 'Transparent Analysis', desc: 'Lexicon NLP across 7 affective categories with confidence scores, negation, and intensity.', meta: '7 Affective States' },
+              { icon: LineChart,   color: 'var(--violet)',      bg: 'var(--violet-soft)',    title: 'Trend Analytics',     desc: 'Monitor 7-day and 30-day trajectories with gated insights after a reliable baseline.', meta: '7D & 30D Views' },
+              { icon: HeartHandshake, color: 'var(--success)', bg: 'var(--success-soft)',   title: 'Recovery Tools',      desc: 'Guided breathing pacers, structured reflection prompts, and a fully local private journal.', meta: 'Self-Care Suite' }
+            ].map(card => {
+              const Icon = card.icon;
+              return (
+                <div key={card.title} className="glass-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: card.bg, color: card.color, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+                    <Icon size={18} />
+                  </div>
+                  <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '7px', color: 'var(--text-primary)' }}>{card.title}</h3>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.58, flex: 1, marginBottom: '16px' }}>{card.desc}</p>
+                  <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '10px', fontSize: '0.69rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontWeight: 600, letterSpacing: '0.03em' }}>
+                    {card.meta}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Workflow ─────────────────────────────────────────────── */}
+      <section id="workflow" style={{ padding: 'clamp(44px,6vw,72px) 24px', maxWidth: '1160px', margin: '0 auto', width: '100%' }}>
+        <div style={{ marginBottom: '36px' }}>
+          <span className="section-eyebrow">Workflow</span>
+          <h2 style={{ fontSize: 'clamp(1.5rem, 3vw, 1.9rem)', fontWeight: 700, marginTop: '6px', letterSpacing: '-0.025em', color: 'var(--text-primary)', lineHeight: 1.25 }}>
+            Four-step reflection cycle
           </h2>
-          <p style={{ color: 'var(--text-secondary)', maxWidth: '540px', margin: '6px auto 0', fontSize: '0.925rem' }}>
-            Empowering emotional self-awareness through transparent natural language processing and restorative practices.
-          </p>
         </div>
 
         <div className="grid-4">
-          {/* Card 1: Mood Check-In */}
-          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                background: 'rgba(56, 189, 248, 0.12)',
-                color: 'var(--cyan-accent)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '16px'
-              }}>
-                <SmilePlus size={20} />
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>1. Mood Check-In</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '14px' }}>
-                Capture real-time affective states via freeform text reflections or microphone voice capture with speech transcription.
-              </p>
-            </div>
-            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '10px', fontSize: '0.72rem', color: 'var(--cyan-accent)', fontFamily: 'var(--font-mono)' }}>
-              Modality: Text + Voice
-            </div>
-          </div>
-
-          {/* Card 2: Emotion Analysis */}
-          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                background: 'rgba(37, 99, 235, 0.12)',
-                color: 'var(--primary-blue)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '16px'
-              }}>
-                <Cpu size={20} />
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>2. Emotion Analysis</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '14px' }}>
-                A transparent affective lexicon maps input to 7 categories, calculating confidence and linguistic marker contributions.
-              </p>
-            </div>
-            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '10px', fontSize: '0.72rem', color: '#60A5FA', fontFamily: 'var(--font-mono)' }}>
-              Classes: 7 Affective States
-            </div>
-          </div>
-
-          {/* Card 3: Personal Insights */}
-          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                background: 'rgba(129, 140, 248, 0.12)',
-                color: 'var(--purple-accent)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '16px'
-              }}>
-                <LineChart size={20} />
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>3. Personal Insights</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '14px' }}>
-                Data-driven longitudinal pattern detection. Trends unlock only after sufficient logs (≥3 check-ins) to prevent false claims.
-              </p>
-            </div>
-            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '10px', fontSize: '0.72rem', color: '#A78BFA', fontFamily: 'var(--font-mono)' }}>
-              Analysis: Gated Threshold
-            </div>
-          </div>
-
-          {/* Card 4: Well-being Resources */}
-          <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                background: 'rgba(16, 185, 129, 0.12)',
-                color: 'var(--emo-happy)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginBottom: '16px'
-              }}>
-                <HeartHandshake size={20} />
-              </div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '6px' }}>4. Well-being Resources</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '14px' }}>
-                Interactive self-care tools including an animated 60-second breathing pacer, guided reflections, and a private journal.
-              </p>
-            </div>
-            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '10px', fontSize: '0.72rem', color: '#34D399', fontFamily: 'var(--font-mono)' }}>
-              Self-Care: Non-Clinical Tools
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How it Works Section */}
-      <section style={{
-        padding: '40px 24px 60px',
-        maxWidth: '1040px',
-        margin: '0 auto',
-        width: '100%'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--cyan-accent)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Pipeline
-          </span>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '4px', letterSpacing: '-0.02em' }}>How MindSense Works</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
-            A four-stage affective pipeline designed for clarity, safety, and user control.
-          </p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
           {[
-            { step: '01', stage: 'Capture', title: 'Share how you feel', desc: 'Type thoughts or use speech input to express your current state in natural language.' },
-            { step: '02', stage: 'Analysis', title: 'AI analyses patterns', desc: 'Affective semantic mapping evaluates lexicon tokens, negations, and emotional intensity.' },
-            { step: '03', stage: 'Snapshot', title: 'View your result', desc: 'Inspect your estimated emotional state, confidence score, and clear linguistic rationale.' },
-            { step: '04', stage: 'Care', title: 'Simple suggestions', desc: 'Receive safe, non-medical self-care practices tailored to promote emotional grounding.' }
-          ].map((item) => (
-            <div
-              key={item.step}
-              className="glass-card"
-              style={{ padding: '20px', position: 'relative' }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{
-                  fontSize: '1.35rem',
-                  fontWeight: 800,
-                  color: 'var(--cyan-accent)',
-                  fontFamily: 'var(--font-mono)'
-                }}>
-                  {item.step}
-                </span>
-                <span style={{
-                  fontSize: '0.68rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  color: 'var(--text-muted)',
-                  border: '1px solid var(--border-color)',
-                  padding: '2px 6px',
-                  borderRadius: '4px'
-                }}>
-                  {item.stage}
-                </span>
+            { step: '01', stage: 'Capture',  title: 'Log your reflection', desc: 'Describe your day or current focus in natural language.' },
+            { step: '02', stage: 'Evaluate', title: 'Identify tone',       desc: 'Lexicon scoring detects primary state, negation context, and intensity.' },
+            { step: '03', stage: 'Review',   title: 'Inspect breakdown',   desc: 'View confidence metrics, linguistic markers, and probability distribution.' },
+            { step: '04', stage: 'Act',      title: 'Apply recovery',      desc: 'Follow targeted breathing, screen rest, or journaling prompts.' }
+          ].map(item => (
+            <div key={item.step} className="glass-card" style={{ padding: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>{item.step}</span>
+                <span style={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', border: '1px solid var(--border-color)', padding: '2px 7px', borderRadius: '4px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{item.stage}</span>
               </div>
-              <h4 style={{ fontSize: '0.98rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-primary)' }}>{item.title}</h4>
-              <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{item.desc}</p>
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '6px', color: 'var(--text-primary)' }}>{item.title}</h4>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>{item.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Privacy Section */}
-      <section style={{
-        padding: '60px 24px',
-        maxWidth: '900px',
-        margin: '0 auto',
-        width: '100%'
-      }}>
-        <div className="glass-card" style={{
-          border: '1px solid var(--border-subtle)',
-          padding: '36px 32px',
-          textAlign: 'center',
-          background: 'linear-gradient(135deg, rgba(18, 36, 64, 0.9) 0%, rgba(11, 31, 63, 0.9) 100%)'
-        }}>
-          <div style={{
-            width: '48px',
-            height: '48px',
-            borderRadius: '50%',
-            background: 'rgba(77, 212, 216, 0.15)',
-            color: 'var(--cyan-accent)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: '16px'
-          }}>
-            <Lock size={24} />
+      {/* ── Privacy CTA ──────────────────────────────────────────── */}
+      <section style={{ padding: '0 24px clamp(52px,7vw,80px)', maxWidth: '1160px', margin: '0 auto', width: '100%' }}>
+        <div className="glass-card" style={{ padding: 'clamp(28px,4vw,44px) clamp(24px,4vw,40px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '24px', borderColor: 'var(--border-subtle)' }}>
+          <div style={{ maxWidth: '600px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'var(--accent-soft)', color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--accent-border)' }}>
+                <Lock size={17} />
+              </div>
+              <h2 style={{ fontSize: 'clamp(1.1rem,2.5vw,1.3rem)', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Private by design. Local by default.
+              </h2>
+            </div>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.65 }}>
+              Your reflections, check-in records, and journal entries stay isolated to your workspace.
+              MindSense does not syndicate personal notes to external AI APIs or tracking services.
+            </p>
           </div>
-
-          <h2 style={{ fontSize: '1.6rem', fontWeight: 700, marginBottom: '12px' }}>
-            "Your thoughts are personal."
-          </h2>
-
-          <p style={{
-            color: 'var(--text-secondary)',
-            fontSize: '0.95rem',
-            lineHeight: 1.6,
-            maxWidth: '640px',
-            margin: '0 auto 24px'
-          }}>
-            MindSense is built with privacy at the core. Your journal entries and check-ins remain isolated to your session. We do not sell user data, train external models on your private notes, or require excessive personal credentials.
-          </p>
-
-          <button
-            className="btn btn-outline btn-sm"
-            onClick={() => onNavigate('privacy')}
-          >
-            Read Privacy Documentation <ChevronRight size={14} />
+          <button className="btn btn-outline" onClick={() => onNavigate('privacy')}>
+            Review Privacy Policy <ChevronRight size={15} />
           </button>
         </div>
       </section>
 
-      {/* Medical Disclaimer Banner */}
-      <div style={{ maxWidth: '1160px', margin: '0 auto 40px', padding: '0 24px', width: '100%' }}>
-        <div className="disclaimer-banner">
-          <strong>Notice:</strong>
-          <span>
-            MindSense is an affective self-awareness and emotional well-being tool. It is not a medical diagnostic system and should not replace professional mental health care.
-          </span>
-        </div>
-      </div>
-
-      {/* Footer */}
+      {/* ── Footer ───────────────────────────────────────────────── */}
       <footer style={{
         borderTop: '1px solid var(--border-color)',
-        padding: '36px 24px',
-        marginTop: 'auto',
-        background: 'var(--bg-surface)'
+        background: 'var(--bg-surface)',
+        padding: 'clamp(24px,4vw,36px) 24px',
+        marginTop: 'auto'
       }}>
-        <div style={{
-          maxWidth: '1160px',
-          margin: '0 auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '24px'
-        }}>
-          <div style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '20px'
-          }}>
-            <Logo size={28} />
+        <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '20px' }}>
+            <Logo size={24} />
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              <button onClick={() => onNavigate('privacy')} style={{ color: 'inherit' }}>Privacy</button>
-              <button onClick={() => onNavigate('wellbeing')} style={{ color: 'inherit' }}>Self-Care</button>
-              <button onClick={() => onNavigate('admin')} style={{ color: 'inherit' }}>Demo Statistics</button>
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noreferrer"
-                style={{ color: 'inherit', display: 'flex', alignItems: 'center', gap: '4px' }}
-              >
-                GitHub <ExternalLink size={12} />
-              </a>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '24px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              <button onClick={() => onNavigate('privacy')} style={{ color: 'inherit', transition: 'color var(--t-fast)' }}
+                onMouseEnter={e => e.currentTarget.style.color = 'var(--text-primary)'}
+                onMouseLeave={e => e.currentTarget.style.color = ''}>
+                Privacy Policy
+              </button>
+              <button onClick={(e) => onOpenAuth('login', e)} style={{ color: 'inherit', transition: 'color var(--t-fast)' }}
+                onMouseEnter={e => e.currentTarget.style.color = 'var(--text-primary)'}
+                onMouseLeave={e => e.currentTarget.style.color = ''}>
+                Sign In
+              </button>
+              <button onClick={onStartCheckIn} style={{ color: 'inherit', transition: 'color var(--t-fast)' }}
+                onMouseEnter={e => e.currentTarget.style.color = 'var(--text-primary)'}
+                onMouseLeave={e => e.currentTarget.style.color = ''}>
+                Guest Access
+              </button>
             </div>
           </div>
 
-          <div style={{
-            borderTop: '1px solid var(--border-color)',
-            paddingTop: '20px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '0.8rem',
-            color: 'var(--text-muted)'
-          }}>
-            <span>© 2026 MindSense — Emotional Well-Being System</span>
-            <span>Affective Computing &amp; Emotional Wellness</span>
+          <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            <span>© {CURRENT_YEAR} MindSense. Self-awareness software — not a substitute for clinical care.</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem' }}>Local-First Architecture · v1.0</span>
           </div>
         </div>
       </footer>

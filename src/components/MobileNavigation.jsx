@@ -9,14 +9,14 @@ import {
   BookOpen,
   History,
   LineChart,
-  Gamepad2,
-  Sparkles,
-  Award,
+  Activity,
   Settings,
+  ShieldCheck,
   X,
   LogOut,
-  HelpCircle
+  LifeBuoy
 } from 'lucide-react';
+import Logo from './Logo.jsx';
 
 export default function MobileNavigation({
   activePage,
@@ -24,48 +24,41 @@ export default function MobileNavigation({
   isDrawerOpen,
   onCloseDrawer,
   onOpenDrawer,
-  _user,
   onLogout,
   onOpenHelp
 }) {
   const bottomTabs = [
-    { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
     { id: 'checkin', label: 'Check-In', icon: SmilePlus },
-    { id: 'myday', label: 'My Day', icon: CalendarCheck },
-    { id: 'training', label: 'Training', icon: Dumbbell }
+    { id: 'myday', label: 'Daily Plan', icon: CalendarCheck },
+    { id: 'journal', label: 'Journal', icon: BookOpen }
   ];
 
   const drawerSections = [
     {
-      title: 'Core & Routine',
+      title: 'Workspace',
       items: [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
         { id: 'checkin', label: 'Mood Check-In', icon: SmilePlus },
-        { id: 'myday', label: 'My Day / Daily Plan', icon: CalendarCheck }
+        { id: 'myday', label: 'Daily Plan', icon: CalendarCheck }
       ]
     },
     {
-      title: 'Training & Well-Being',
+      title: 'Care & Analytics',
       items: [
-        { id: 'training', label: 'Progressive Training', icon: Dumbbell },
-        { id: 'wellbeing', label: 'Well-being Tools', icon: HeartPulse },
-        { id: 'journal', label: 'Journal & Diary', icon: BookOpen },
         { id: 'history', label: 'Mood History', icon: History },
-        { id: 'insights', label: 'Insights & Trends', icon: LineChart }
+        { id: 'insights', label: 'Insights', icon: LineChart },
+        { id: 'wellbeing', label: 'Well-Being Tools', icon: HeartPulse },
+        { id: 'journal', label: 'Journal', icon: BookOpen },
+        { id: 'quiz', label: 'Readiness Pulse', icon: Activity },
+        { id: 'training', label: 'Activity Training', icon: Dumbbell }
       ]
     },
     {
-      title: 'Mental Break & Progress',
+      title: 'Account',
       items: [
-        { id: 'games', label: 'Mental Break Games', icon: Gamepad2 },
-        { id: 'quiz', label: 'Daily Reflection Quiz', icon: Sparkles },
-        { id: 'achievements', label: 'Achievements & XP', icon: Award }
-      ]
-    },
-    {
-      title: 'System',
-      items: [
-        { id: 'settings', label: 'Settings & Motion', icon: Settings }
+        { id: 'settings', label: 'Settings', icon: Settings },
+        { id: 'privacy', label: 'Privacy & Data', icon: ShieldCheck }
       ]
     }
   ];
@@ -73,29 +66,7 @@ export default function MobileNavigation({
   return (
     <>
       {/* Fixed Bottom Navigation Bar on Mobile */}
-      <nav
-        className="mobile-bottom-bar"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: '62px',
-          background: 'var(--bg-surface)',
-          borderTop: '1px solid var(--border-color)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-around',
-          zIndex: 85,
-          padding: '0 4px',
-          backdropFilter: 'blur(16px)'
-        }}
-      >
-        <style>{`
-          @media (min-width: 900px) {
-            .mobile-bottom-bar { display: none !important; }
-          }
-        `}</style>
+      <nav className="mobile-bottom-bar">
 
         {bottomTabs.map(tab => {
           const Icon = tab.icon;
@@ -105,21 +76,7 @@ export default function MobileNavigation({
             <button
               key={tab.id}
               onClick={() => onNavigate(tab.id)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '3px',
-                color: isActive ? 'var(--cyan-accent)' : 'var(--text-muted)',
-                fontSize: '0.7rem',
-                fontWeight: isActive ? 600 : 500,
-                padding: '6px 8px',
-                borderRadius: '8px',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease'
-              }}
+              className={`mobile-tab-btn${isActive ? ' mobile-tab-btn--active' : ''}`}
             >
               <Icon size={18} />
               <span>{tab.label}</span>
@@ -127,23 +84,9 @@ export default function MobileNavigation({
           );
         })}
 
-        {/* More / Menu Drawer Toggle */}
         <button
           onClick={onOpenDrawer}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '3px',
-            color: isDrawerOpen ? 'var(--cyan-accent)' : 'var(--text-muted)',
-            fontSize: '0.7rem',
-            fontWeight: 500,
-            padding: '6px 8px',
-            borderRadius: '8px',
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer'
-          }}
+          className={`mobile-tab-btn${isDrawerOpen ? ' mobile-tab-btn--active' : ''}`}
         >
           <MenuIcon size={18} />
           <span>More</span>
@@ -159,7 +102,7 @@ export default function MobileNavigation({
         >
           <div
             style={{
-              width: '300px',
+              width: '290px',
               maxWidth: '85vw',
               height: '100%',
               background: 'var(--bg-surface)',
@@ -168,15 +111,15 @@ export default function MobileNavigation({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              animation: 'slideInLeft 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+              animation: 'slideInLeft 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
               overflowY: 'auto'
             }}
             onClick={e => e.stopPropagation()}
           >
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <span style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>MindSense Menu</span>
-                <button onClick={onCloseDrawer} style={{ color: 'var(--text-muted)', padding: '6px', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                <Logo size={26} />
+                <button onClick={onCloseDrawer} style={{ color: 'var(--text-muted)', padding: '6px' }} aria-label="Close menu">
                   <X size={20} />
                 </button>
               </div>
@@ -185,7 +128,7 @@ export default function MobileNavigation({
                 {drawerSections.map(sec => (
                   <div key={sec.title} style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                     <div style={{
-                      fontSize: '0.66rem',
+                      fontSize: '0.65rem',
                       fontWeight: 700,
                       letterSpacing: '0.08em',
                       color: 'var(--text-muted)',
@@ -208,17 +151,16 @@ export default function MobileNavigation({
                             alignItems: 'center',
                             gap: '10px',
                             padding: '9px 12px',
-                            borderRadius: 'var(--radius-md)',
+                            borderRadius: 'var(--radius-sm)',
                             fontSize: '0.86rem',
                             fontWeight: isActive ? 600 : 500,
-                            color: isActive ? 'var(--cyan-accent)' : 'var(--text-secondary)',
-                            background: isActive ? 'var(--bg-input)' : 'transparent',
+                            color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                            background: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
                             textAlign: 'left',
-                            border: 'none',
                             cursor: 'pointer'
                           }}
                         >
-                          <Icon size={17} />
+                          <Icon size={17} style={{ color: isActive ? 'var(--cyan-accent)' : 'inherit' }} />
                           <span>{item.label}</span>
                         </button>
                       );
@@ -228,19 +170,18 @@ export default function MobileNavigation({
               </div>
             </div>
 
-            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <button
                 className="btn btn-outline btn-sm"
-                onClick={() => { onOpenHelp(); onCloseDrawer(); }}
-                style={{ color: '#F97316', borderColor: 'rgba(249, 115, 22, 0.4)' }}
+                onClick={(e) => { onOpenHelp(e); onCloseDrawer(); }}
               >
-                <HelpCircle size={15} /> Need Help?
+                <LifeBuoy size={15} style={{ color: 'var(--cyan-accent)' }} /> Support Resources
               </button>
               <button
                 className="btn btn-secondary btn-sm"
                 onClick={() => { onLogout(); onCloseDrawer(); }}
               >
-                <LogOut size={15} /> Log Out
+                <LogOut size={15} /> Sign Out
               </button>
             </div>
           </div>
