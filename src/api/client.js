@@ -180,9 +180,32 @@ class ApiClient {
   }
 
   async continueAsGuest() {
-    const res = await this.request('/auth/guest', { method: 'POST' });
-    if (res.token) this.setToken(res.token);
-    return res;
+    // If no real API URL is configured (Vercel static deploy), skip the
+    // network round-trip entirely and return an offline guest instantly.
+    const hasRealApi = typeof import.meta !== 'undefined'
+      && import.meta.env
+      && import.meta.env.VITE_API_URL
+      && import.meta.env.VITE_API_URL.length > 0;
+
+    if (!hasRealApi) {
+      // Pure frontend / static deploy — guest works offline immediately.
+      return {
+        token: null,
+        user: { id: 'usr_guest_demo', name: 'Guest User', email: 'guest@mindsense.local', isGuest: true }
+      };
+    }
+
+    try {
+      const res = await this.request('/auth/guest', { method: 'POST' });
+      if (res.token) this.setToken(res.token);
+      return res;
+    } catch {
+      // Backend unreachable — fall back to offline guest
+      return {
+        token: null,
+        user: { id: 'usr_guest_demo', name: 'Guest User', email: 'guest@mindsense.local', isGuest: true }
+      };
+    }
   }
 
   async getMe() {

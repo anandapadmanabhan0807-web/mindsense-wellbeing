@@ -100,28 +100,14 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, initialMode 
     setError('');
     try {
       const res = await api.continueAsGuest();
-      if (res && res.user) {
-        if (res.token) api.setToken(res.token);
+      if (res?.user) {
         onAuthSuccess(res.user);
         onClose();
       } else {
-        setError('Unable to initialize guest workspace. Please try again.');
+        setError('Unable to start guest session. Please try again.');
       }
-    } catch (err) {
-      // Only show error for real auth failures (wrong credentials etc.),
-      // not for missing backend — the API client handles offline fallback.
-      if (err?.isHttpError && err?.status !== 404) {
-        setError(err.message || 'Unable to initialize guest workspace.');
-      } else {
-        // Unexpected failure — try one more time with a direct offline guest
-        try {
-          const fallback = { token: null, user: { id: 'usr_guest_demo', name: 'Guest User', email: 'guest@mindsense.local', isGuest: true } };
-          onAuthSuccess(fallback.user);
-          onClose();
-        } catch {
-          setError('Unable to initialize guest workspace. Please try again.');
-        }
-      }
+    } catch {
+      setError('Unable to start guest session. Please try again.');
     } finally {
       setLoading(false);
     }
