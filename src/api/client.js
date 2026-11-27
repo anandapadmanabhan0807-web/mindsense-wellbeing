@@ -74,6 +74,15 @@ class ApiClient {
         });
 
         if (!res.ok) {
+          // For auth/guest and analyze, treat server-absent (404/502/503) as
+          // an offline condition and use the client-side fallback instead of
+          // throwing — this keeps guest mode working on static deployments.
+          const isOfflineStatus = [404, 502, 503, 504].includes(res.status);
+          const isOfflineFallbackEndpoint = endpoint === '/auth/guest' || endpoint === '/analyze';
+          if (isOfflineStatus && isOfflineFallbackEndpoint) {
+            console.warn(`API ${endpoint} unreachable (${res.status}), using offline fallback.`);
+            return this._handleFallback(endpoint, options);
+          }
           const errorData = await res.json().catch(() => ({}));
           const httpErr = new Error(errorData.error || `HTTP error ${res.status}`);
           httpErr.isHttpError = true;

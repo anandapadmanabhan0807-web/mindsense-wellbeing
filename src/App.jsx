@@ -133,7 +133,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Guest start — uses server-issued JWT (no hardcoded token fallback)
+  // Guest start — works with live backend (JWT) or offline fallback (localStorage)
   const handleStartCheckInFromLanding = async () => {
     sounds.playClick();
     if (user) {
@@ -142,10 +142,16 @@ export default function App() {
     }
     try {
       const res = await api.continueAsGuest();
+      // Accept both a real JWT session and the offline guest fallback
+      // (offline fallback returns token: null but user is still set)
       if (res?.user) {
+        if (res.token) api.setToken(res.token);
         setUser(res.user);
         setCurrentPage('checkin');
         fetchUserCheckins();
+      } else {
+        // No backend and no fallback user — open sign-in as last resort
+        handleOpenAuth('login');
       }
     } catch (err) {
       console.warn('Guest session failed — please sign in:', err.message);
